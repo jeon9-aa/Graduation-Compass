@@ -469,7 +469,14 @@
         .filter((c) => c.id !== 'teaching' || program?.courses.some((course) => course.category === 'teaching'))
         .map((c) => ({
         ...c,
-        target: c.id === 'elective' ? electiveTarget(rule?.credits) : null,
+        target: c.id === 'elective'
+          ? electiveTarget(rule?.credits)
+          : rule?.credits[{
+              essential: '필수교양',
+              balance: '균형교양',
+              free: '자유선택 등',
+              teaching: '교직과목'
+            }[c.id]] ?? null,
         method: '체크한 과목의 학점을 합산해요.'
       }));
       DATA.courses = (program?.courses || [])
@@ -690,7 +697,7 @@
                 <span class="mark"></span>
                 <h3>${cat.name}</h3>
                 <button class="course-source" type="button" data-source="${cat.id}">학교 공식 자료 ↗</button>
-                <span class="category-credit">${s.byCategory[cat.id]}${cat.target ? ` / ${cat.target}` : ''}학점</span>
+                <span class="category-credit">${s.byCategory[cat.id]} / ${cat.target ?? '—'}학점</span>
                 <span aria-hidden="true">⌄</span>
               </summary>
               ${rowsHtml}
