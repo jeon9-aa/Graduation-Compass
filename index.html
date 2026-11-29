@@ -189,7 +189,10 @@
         </div>
 
         <div class="filters">
-          <input id="search" type="search" enterkeyhint="search" placeholder="과목명 검색" aria-label="과목명 검색">
+          <div class="course-search">
+            <input id="search" type="search" enterkeyhint="search" autocomplete="off" placeholder="과목명 검색" aria-label="과목명 검색" aria-controls="search-suggestions" aria-expanded="false">
+            <div id="search-suggestions" class="search-suggestions" aria-label="검색한 과목 바로가기" hidden></div>
+          </div>
           <select id="grade-filter" aria-label="학년 필터">
             <option value="all">전체 학년</option>
             <option value="1">1학년</option>
@@ -535,22 +538,95 @@
       $('#live').textContent = `${s.total}학점 이수, ${s.remaining}학점 남음.`;
     }
 
+    function matchingCourses() {
+      const query = $('#search').value.trim().toLowerCase();
+      const grade = $('#grade-filter').value;
+      const status = $('#status-filter').value;
+      return (DATA.courses || []).filter(c =>
+        (!query || c.name.toLowerCase().includes(query)) &&
+        (grade === 'all' || String(c.year) === grade) &&
+        (status === 'all' || (status === 'done' ? selected.has(c.id) : !selected.has(c.id)))
+      );
+    }
+
+    function closeSearchSuggestions() {
+      $('#search-suggestions').hidden = true;
+      $('#search').setAttribute('aria-expanded', 'false');
+    }
+
+    function renderSearchSuggestions() {
+      if (!$('#search').value.trim()) {
+        closeSearchSuggestions();
+        return;
+      }
+      const matches = matchingCourses();
+      $('#search-suggestions').innerHTML = matches.length
+        ? `<p>${matches.length}개 과목 · 선택하면 목록으로 이동해요${matches.length > 8 ? ' (상위 8개 표시)' : ''}</p><ul>${matches.slice(0, 8).map(c => {
+            const category = DATA.categories.find(cat => cat.id === c.category)?.name || '';
+            return `<li><button type="button" data-search-course="${esc(c.id)}"><span>${esc(c.name)}</span><small>${esc(category)} · ${c.credits}학점${c.year ? ` · ${c.year}학년` : ''}${selected.has(c.id) ? ' · 이수' : ''}</small></button></li>`;
+          }).join('')}</ul>`
+        : '<p>일치하는 과목이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
+      $('#search-suggestions').hidden = false;
+      $('#search').setAttribute('aria-expanded', 'true');
+    }
+
+    function goToSearchCourse(id) {
+      const course = DATA.courses.find(c => c.id === id);
+      if (!course) return;
+      $('#search').value = '';
+      $('#grade-filter').value = 'all';
+      $('#status-filter').value = 'all';
+      opened.add(course.category);
+      if (['essential', 'balance'].includes(course.category)) {
+        const index = generalEducation.competencies.findIndex(name => course.competencies?.includes(name));
+        opened.add(`${course.category}-competency-${index < 0 ? 'other' : index}`);
+      }
+      closeSearchSuggestions();
+      renderCourses(calculate(selected));
+      const target = [...$('#courses').querySelectorAll('[data-course]')].find(input => input.dataset.course === id);
+      target?.focus({ preventScroll: true });
+      target?.closest('.course-row')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'center'
+      });
+    }
+
+    $('#search-suggestions').addEventListener('click', event => {
+      const button = event.target.closest('[data-search-course]');
+      if (button) goToSearchCourse(button.dataset.searchCourse);
+    });
+    $('#search').addEventListener('focus', renderSearchSuggestions);
+    $('#search').addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' && !$('#search-suggestions').hidden) {
+        event.preventDefault();
+        $('#search-suggestions').querySelector('button')?.focus();
+      }
+      if (event.key === 'Escape') closeSearchSuggestions();
+    });
+    $('#search-suggestions').addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        $('#search').focus();
+        closeSearchSuggestions();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.course-search')) closeSearchSuggestions();
+    });
+    document.addEventListener('focusin', event => {
+      if (!event.target.closest('.course-search')) closeSearchSuggestions();
+    });
+
     function renderCourses(s) {
       const q = $('#search').value.trim().toLowerCase();
       const grade = $('#grade-filter').value;
       const status = $('#status-filter').value;
       const filtering = Boolean(q || grade !== 'all' || status !== 'all');
+      const matches = matchingCourses();
       let totalMatched = 0;
 
       $('#courses').innerHTML = DATA.categories
         .map((cat) => {
-          const list = DATA.courses.filter(
-            (c) =>
-              c.category === cat.id &&
-              (!q || c.name.toLowerCase().includes(q)) &&
-              (grade === 'all' || String(c.year) === grade) &&
-              (status === 'all' || (status === 'done' ? selected.has(c.id) : !selected.has(c.id)))
-          );
+          const list = matches.filter(c => c.category === cat.id);
           totalMatched += list.length;
           const isGeneral = ['essential', 'balance'].includes(cat.id);
           if (!list.length && !isGeneral) return '';
@@ -779,6 +855,7 @@
     for (const id of ['search', 'grade-filter', 'status-filter']) {
       $(`#${id}`).addEventListener(id === 'search' ? 'input' : 'change', () => {
         renderCourses(calculate(selected));
+        renderSearchSuggestions();
       });
     }
 

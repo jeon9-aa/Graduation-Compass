@@ -89,7 +89,7 @@ test('nested groups, filters, completion and saved expansion work together', () 
   const element = selector => {
     if (!elements.has(selector)) elements.set(selector, {
       value: ['#grade-filter', '#status-filter'].includes(selector) ? 'all' : '',
-      innerHTML: '', addEventListener() {}, querySelectorAll() { return []; },
+      innerHTML: '', addEventListener() {}, setAttribute() {}, querySelectorAll() { return []; },
       querySelector() { return { focus() {} }; }, scrollIntoView() {}
     });
     return elements.get(selector);
@@ -136,6 +136,24 @@ test('nested groups, filters, completion and saved expansion work together', () 
   assert.equal((element('#general-completion').innerHTML.match(/is-complete/g) || []).length, 0);
   run('selected.clear(); renderGeneralCompletion(calculate(selected).courses);');
   assert.equal((element('#general-completion').innerHTML.match(/is-complete/g) || []).length, 0);
+  element('#search').value = '미적분학';
+  run('renderSearchSuggestions();');
+  assert.equal(element('#search-suggestions').hidden, false);
+  assert.equal((element('#search-suggestions').innerHTML.match(/data-search-course=/g) || []).length, 3);
+  element('#status-filter').value = 'done';
+  run('renderSearchSuggestions();');
+  assert.match(element('#search-suggestions').innerHTML, /일치하는 과목이 없어요/);
+  run(`goToSearchCourse(DATA.courses.find(c => c.name.includes('미적분학')).id);`);
+  assert.equal(element('#search').value, '');
+  assert.equal(element('#status-filter').value, 'all');
+  assert.equal(element('#search-suggestions').hidden, true);
+  assert.equal(run('selected.size'), 0);
+  assert.equal(run(`opened.has(DATA.courses.find(c => c.name.includes('미적분학')).category)`), true);
+  assert.equal(run(`(() => {
+    const course = DATA.courses.find(c => c.name.includes('미적분학'));
+    const index = generalEducation.competencies.findIndex(name => course.competencies.includes(name));
+    return opened.has(course.category + '-competency-' + index);
+  })()`), true);
   for (const category of ['essential', 'balance']) {
     for (const [index, competency] of data.competencies.entries()) {
       element('#search').value = '없는 과목';
