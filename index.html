@@ -650,7 +650,7 @@
       $('#general-checklist').innerHTML = generalChecklist(courses).map((group, index) => {
         const count = group.items.filter(item => item.done).length;
         return `<details class="general-check-card" data-checklist="${index}" ${checklistState.get(String(index)) === true ? 'open' : ''}>
-          <summary class="general-check-heading"><h3>${group.title}</h3><b>${count === group.items.length ? '충족' : '확인 필요'} · ${count}/${group.items.length}</b><span class="check-chevron" aria-hidden="true">⌄</span></summary>
+          <summary class="general-check-heading"><h3>${group.title}</h3><b>${count === group.items.length ? '충족' : '확인 필요'} · ${count}/${group.items.length}</b><svg class="check-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
           <p>${group.note}</p>
           <ul>${group.items.map(item => {
             const text = `<span>${item.done ? '✓' : '○'} ${item.name}</span><small>${item.done ? '충족' : '미충족'}</small>`;
