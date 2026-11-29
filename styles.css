@@ -1433,7 +1433,7 @@ dialog .primary {
     z-index: 10;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     background: #fbfcf8;
@@ -1458,7 +1458,7 @@ dialog .primary {
     outline-offset: -2px;
   }
 
-  #credit-summary, #course-selection {
+  #credit-summary, #course-selection, #completed-courses {
     scroll-margin-top: 16px;
   }
 
