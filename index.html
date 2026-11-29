@@ -472,6 +472,7 @@
         target: c.id === 'elective'
           ? electiveTarget(rule?.credits)
           : rule?.credits[{
+              required: '전공 공통·필수',
               essential: '필수교양',
               balance: '균형교양',
               free: '자유선택 등',
