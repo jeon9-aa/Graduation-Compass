@@ -737,6 +737,69 @@ input[type="checkbox"] {
   font-size: 12px;
 }
 
+.general-checklist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.general-check-card {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.general-check-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.general-check-heading::-webkit-details-marker { display: none; }
+.general-check-heading b { margin-left: auto; }
+.general-check-card[open] { padding-bottom: 12px; }
+.general-check-card[open] .check-chevron { transform: rotate(180deg); }
+
+.general-check-heading h3 { font-size: 16px; }
+.general-check-heading b { font-size: 14px; color: var(--green); }
+.general-check-card p { font-size: 14px; margin-top: 8px; }
+.general-check-card ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.general-check-card li { border: 1px solid var(--line); border-radius: 8px; }
+.general-check-card li > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+}
+.general-check-card small { font-size: 12px; white-space: nowrap; }
+.check-done { background: #edf5ee; color: #245f55; }
+.check-pending { background: #fffaf0; color: #775719; }
+.general-check-card .check-help { font-size: 12px; color: var(--muted); }
+.general-rule-note { margin: 16px 0; font-size: 14px; }
+.general-matrix > summary { cursor: pointer; padding: 12px 0; font-size: 14px; min-height: 48px; }
+
+@media (max-width: 800px) {
+  .general-checklist { grid-template-columns: 1fr; gap: 6px; }
+  .general-check-heading { flex-wrap: nowrap; }
+  .general-check-heading h3 { font-size: 14px; }
+  .general-check-heading b { font-size: 12px; white-space: nowrap; }
+  .general-check-card ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .general-check-card li > * { flex-wrap: wrap; gap: 0 6px; padding: 8px; }
+  .general-rule-note { font-size: 12px; margin: 10px 0; }
+}
+
 .general-table-scroll {
   overflow-x: auto;
   margin: 16px 0 20px;
@@ -935,8 +998,6 @@ input[type="checkbox"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  cursor: pointer;
-  list-style: none;
 }
 
 .general-progress-heading > div {
@@ -955,75 +1016,10 @@ input[type="checkbox"] {
   white-space: nowrap;
 }
 
-.general-progress-heading::-webkit-details-marker {
-  display: none;
-}
-
-.progress-toggle {
-  display: flex;
-  gap: 8px;
-  white-space: nowrap;
-  color: var(--green);
-  font-size: 12px;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: #f0f4ea;
-}
-
-.areas-panel[open] .when-closed,
-.areas-panel:not([open]) .when-open {
-  display: none;
-}
-
-.areas-panel[open] .progress-toggle > span:last-child {
-  transform: rotate(180deg);
-}
-
 .general-progress-body {
   margin-top: 16px;
 }
 
-.general-area-details > summary {
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.general-area-details[open] > summary {
-  margin-bottom: 16px;
-}
-
-.area-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 35px;
-}
-
-.area-columns h3 {
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-
-.area-columns h3 small {
-  font-size: 11px;
-  font-weight: 400;
-  color: #8b9c7e;
-}
-
-.area-status {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid #edf0e7;
-  font-size: 12px;
-}
-
-.area-status > span:first-child {
-  flex: 1;
-}
 
 /* 푸터 & 다이얼로그 */
 footer {
@@ -1091,6 +1087,12 @@ dialog .primary {
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+/* Mobile navigation remains inside the dashboard so setup never shows it. */
+.mobile-nav,
+.table-scroll-hint {
+  display: none;
 }
 
 /* 반응형 */
@@ -1206,9 +1208,6 @@ dialog .primary {
     font-size: 23px;
   }
 
-  .area-columns {
-    gap: 25px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1316,8 +1315,7 @@ dialog .primary {
     flex: 1;
   }
 
-  .side,
-  .area-columns {
+  .side {
     grid-template-columns: 1fr;
   }
 
@@ -1346,10 +1344,6 @@ dialog .primary {
     font-size: 11px;
   }
 
-  .area-columns {
-    gap: 24px;
-  }
-
   .section-heading p {
     font-size: 11px;
   }
@@ -1363,11 +1357,220 @@ dialog .primary {
     font-size: 10px;
   }
 
-  .area-columns h3 small {
-    display: block;
-  }
-
   .steps {
     gap: 13px;
+  }
+}
+
+@media (max-width: 800px) {
+  html {
+    scroll-padding-bottom: 100px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+
+  header {
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 12px max(16px, env(safe-area-inset-left));
+  }
+
+  .brand { padding: 0; min-height: 44px; }
+  .brand small { font-size: 9px; }
+  .top-right { max-width: none; gap: 8px; }
+  .top-right .badge { display: none; }
+  .top-right .text-btn { display: block; }
+
+  button, #requirements summary {
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"]), select, .filters select {
+    min-height: 48px;
+    font-size: 16px;
+    min-width: 0;
+  }
+
+  input[type="checkbox"] { width: 22px; height: 22px; }
+
+  .text-btn, .source-button, .outline, .demo-link, .field > label,
+  .course-name, .requirement, .completed-item,
+  .course-group .competency-group > summary {
+    font-size: 14px;
+  }
+
+  .muted, .heading .muted, .section-heading p, .description,
+  .category-credit, .competency-count, .course-meta, .credit,
+  .summary-foot, .metrics span, .legend > div, .footnote, .save-note,
+  .requirement-progress small, .areas-panel .text-btn {
+    font-size: 12px;
+  }
+
+  .dashboard {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .workspace > *, .heading > *, .metrics > div { min-width: 0; }
+  .heading { flex-wrap: wrap; }
+  .heading-title h1 { flex-shrink: 1; }
+  .heading .muted { max-width: none; overflow-wrap: anywhere; }
+  .summary-main, .panel { padding: 20px 16px; }
+  .metrics { gap: 8px; }
+  .metrics b { font-size: 28px; }
+  .chart-panel { gap: 20px; flex-wrap: wrap; padding: 20px 16px; }
+  .legend { flex: 1; max-width: 240px; min-width: 130px; }
+  .summary { margin-bottom: 20px; }
+
+  .mobile-nav {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: #fbfcf8;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 20px #243e3810;
+  }
+
+  .mobile-nav a {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    border-radius: 8px;
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .mobile-nav a:hover, .mobile-nav a:focus-visible {
+    background: #eaf2e5;
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+  }
+
+  #credit-summary, #course-selection, #remaining-requirements {
+    scroll-margin-top: 16px;
+  }
+
+  .filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .filters input { grid-column: 1 / -1; }
+  .filters select { width: 100%; }
+  .course-row { min-height: 68px; gap: 10px; }
+  .course-name, .completed-item > div { overflow-wrap: anywhere; }
+  .completed-item { gap: 12px; }
+  .completed-item button { min-width: 44px; flex-shrink: 0; }
+  .course-group summary { flex-wrap: wrap; gap: 8px; }
+  .mark { flex-shrink: 0; }
+  .description { flex-wrap: wrap; }
+  .general-progress-heading > div { flex-basis: 100%; }
+  .general-progress-actions { width: 100%; justify-content: space-between; gap: 8px; }
+  .table-scroll-hint { display: block; font-size: 12px; color: var(--green); }
+  .general-table-scroll { margin-top: 8px; }
+  .general-category-column { width: 64px; }
+  .general-area-column { width: 112px; }
+  .general-table tbody th[scope="rowgroup"] {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding: 10px 6px;
+  }
+  .general-table tbody th[scope="row"] {
+    position: sticky;
+    left: 64px;
+    z-index: 1;
+    background: #fff;
+    box-shadow: 3px 0 5px #243e3810;
+    padding: 10px 6px;
+  }
+
+  dialog {
+    width: 470px;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px;
+    overflow-wrap: anywhere;
+  }
+  .dialog-close { min-width: 44px; }
+  body:has(dialog[open]) { overflow: hidden; }
+}
+
+@media (max-width: 380px) {
+  .setup { padding: 20px 16px; gap: 20px; }
+  .intro h1 { font-size: 29px; margin: 12px 0; }
+  .steps { gap: 8px; flex-wrap: wrap; }
+  .card { padding: 20px 16px; }
+  .dashboard { padding-inline: 12px; }
+  .metrics b { font-size: 25px; }
+  .metrics small { margin-left: 2px; }
+}
+
+/* On phones, lead with the heading, then the form and supporting information. */
+@media (max-width: 800px) {
+  .setup {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .setup .intro {
+    display: contents;
+  }
+
+  .setup .intro-heading {
+    order: 0;
+    padding: 0 4px;
+  }
+
+  .setup .intro > p {
+    order: 2;
+    padding: 0 4px;
+  }
+
+  .setup .intro h1 {
+    font-size: 24px;
+    margin: 8px 0;
+  }
+
+  .setup .intro .steps {
+    order: 3;
+    margin-top: 0;
+    padding: 0 4px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .setup-card {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .setup-note {
+    order: 1;
+    margin: 12px 4px 0;
+  }
+
+  .setup-card .eyebrow {
+    display: none;
+  }
+
+  .setup-card .card {
+    padding: 20px;
+  }
+
+  .setup-card h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+  }
+
+  #profile-form {
+    margin-top: 16px;
   }
 }

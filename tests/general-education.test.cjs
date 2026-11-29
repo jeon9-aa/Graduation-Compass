@@ -4,6 +4,31 @@ const vm = require('node:vm');
 const test = require('node:test');
 const data = JSON.parse(fs.readFileSync('general-education.json', 'utf8'));
 
+test('general checklist requires all essential competencies and balance row/column coverage, not all 18 cells', () => {
+  const context = vm.createContext({
+    document: { querySelector() { return { addEventListener() {} }; }, addEventListener() {} }, console
+  });
+  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
+  const competencies = ['주도적사고', '융합적탐색', '창의적해결', '소통형리더십', '글로벌감각', '사회적기여'];
+  const areas = ['인간문화', '사회역사', '자연과학기술'];
+  const essential = competencies.map(name => ({ category: 'essential', competencies: [name] }));
+  const balance = competencies.map((name, i) => ({ category: 'balance', area: areas[i % 3], competencies: [name] }));
+  const counts = courses => {
+    context.courses = courses;
+    return JSON.parse(vm.runInContext('JSON.stringify(generalChecklist(courses).map(g => g.items.filter(i => i.done).length))', context));
+  };
+  assert.deepEqual(counts([]), [0, 0, 0]);
+  assert.deepEqual(counts(essential), [6, 0, 0]);
+  assert.deepEqual(counts([...essential, ...balance]), [6, 3, 6]);
+  assert.deepEqual(counts([...essential.slice(1), ...balance]), [5, 3, 6]);
+  assert.deepEqual(counts(balance.map(c => ({ ...c, area: areas[0] }))), [0, 1, 6]);
+  assert.deepEqual(counts(balance.map(c => ({ ...c, competencies: [competencies[0]] }))), [0, 3, 1]);
+  assert.deepEqual(counts([...balance, ...balance]), [0, 3, 6]);
+  assert.deepEqual(counts(balance.map(c => ({ ...c, category: 'elective' }))), [0, 0, 0]);
+  assert.deepEqual(counts(balance.map(c => ({ ...c, area: 'unknown' }))), [0, 0, 0]);
+});
+
 test('ordinary profile records and custom courses survive profile simplification', () => {
   const storage = new Map();
   const p = { entry: '2026', college: 'College', department: 'Department', major: '' };

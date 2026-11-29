@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#245f55">
   <title>부경 졸업나침반 · 시연용 앱</title>
   <link rel="stylesheet" href="./styles.css">
@@ -27,8 +27,10 @@
   <!-- 초기 프로필 설정 화면 -->
   <main id="setup" class="setup">
     <section class="intro">
+      <div class="intro-heading">
       <div class="eyebrow">● 나에게 맞는 졸업의 방향</div>
       <h1>막막했던 졸업요건,<br>이제 <em>한눈에.</em></h1>
+      </div>
       <p>입학 연도와 전공을 선택하면<br>나에게 적용되는 졸업요건을 확인할 수 있어요.</p>
 
       <div class="art" aria-hidden="true">
@@ -95,7 +97,7 @@
       <button id="edit-profile" class="outline" type="button">내 정보 수정 ↗</button>
     </div>
 
-    <section class="summary">
+    <section class="summary" id="credit-summary" tabindex="-1">
       <div class="summary-main">
         <div class="eyebrow">한 과목씩, 졸업에 가까워지고 있어요</div>
         <h2>지금까지 <strong id="earned-title">0학점</strong>을 채웠어요.</h2>
@@ -133,18 +135,22 @@
       </div>
     </section>
 
-    <details class="panel areas-panel" id="general-progress" open>
-      <summary class="general-progress-heading">
+    <section class="panel areas-panel" id="general-progress">
+      <div class="general-progress-heading">
         <div>
           <h2>교양 이수표</h2>
-          <p class="muted" id="general-table-note">과목을 체크하면 이수 현황이 바로 반영되고, 이수한 칸에 체크가 표시돼요. 칸을 누르면 해당 역량의 교양 과목으로 이동해요.</p>
+          <p class="muted" id="general-table-note">필수교양은 모든 칸, 균형교양은 각 영역과 각 핵심역량을 하나 이상 채워요.</p>
         </div>
         <span class="general-progress-actions">
           <button class="text-btn" type="button" data-source="balance">교양 이수 기준 보기 ↗</button>
-          <span class="progress-toggle"><span class="when-open">접기</span><span class="when-closed">펼치기</span><span aria-hidden="true">⌄</span></span>
         </span>
-      </summary>
+      </div>
       <div class="general-progress-body">
+      <div id="general-checklist" class="general-checklist"></div>
+      <p class="general-rule-note">균형교양 18칸을 모두 채울 필요는 없어요. 한 과목으로 해당 영역과 핵심역량을 함께 채울 수 있어요. 졸업에 필요한 학점은 ‘남은 요건’에서 별도로 확인하세요.</p>
+      <details class="general-matrix">
+      <summary>전체 이수표 보기 · 영역 × 핵심역량</summary>
+      <p class="table-scroll-hint">표를 좌우로 밀어 모든 역량을 확인하세요. 칸을 누르면 과목으로 이동해요.</p>
       <div class="general-table-scroll" role="region" aria-label="교양 이수표" tabindex="0">
         <table class="general-table" aria-describedby="general-table-note">
           <caption class="sr-only">필수교양 및 균형교양 영역별 핵심역량 이수 현황</caption>
@@ -167,25 +173,13 @@
           <tbody id="general-completion"></tbody>
         </table>
       </div>
-
-      <details class="general-area-details">
-        <summary>영역·역량별 과목 수 자세히 보기</summary>
-      <div class="area-columns">
-        <div>
-          <h3>균형교양 영역 <small>영역별 이수 기록</small></h3>
-          <div id="areas"></div>
-        </div>
-        <div>
-          <h3>핵심역량 <small>역량별 이수 기록</small></h3>
-          <div id="competencies"></div>
-        </div>
-      </div>
       </details>
+
       </div>
-    </details>
+    </section>
 
     <div class="workspace">
-      <section id="course-selection">
+      <section id="course-selection" tabindex="-1">
         <div class="section-heading">
           <div>
             <h2>내 교육과정</h2>
@@ -195,7 +189,7 @@
         </div>
 
         <div class="filters">
-          <input id="search" placeholder="과목명 검색" aria-label="과목명 검색">
+          <input id="search" type="search" enterkeyhint="search" placeholder="과목명 검색" aria-label="과목명 검색">
           <select id="grade-filter" aria-label="학년 필터">
             <option value="all">전체 학년</option>
             <option value="1">1학년</option>
@@ -219,7 +213,7 @@
       </section>
 
       <aside class="side">
-        <section class="panel">
+        <section class="panel" id="remaining-requirements" tabindex="-1">
           <div class="section-heading">
             <h2>남은 요건</h2>
             <span class="badge">실시간 반영</span>
@@ -240,6 +234,12 @@
     </div>
 
 
+
+    <nav class="mobile-nav" aria-label="졸업 현황 바로가기">
+      <a href="#credit-summary">학점 현황</a>
+      <a href="#course-selection">과목 체크</a>
+      <a href="#remaining-requirements">남은 요건</a>
+    </nav>
 
     <footer>
       <span>부경 졸업나침반</span>
@@ -640,7 +640,38 @@
         });
     }
 
+    function generalChecklist(courses) {
+      const competencies = ['주도적사고', '융합적탐색', '창의적해결', '소통형리더십', '글로벌감각', '사회적기여'];
+      const areas = ['인간문화', '사회역사', '자연과학기술'];
+      const essential = courses.filter(c => c.category === 'essential');
+      const balance = courses.filter(c => c.category === 'balance' && areas.includes(c.area));
+      const byCompetency = (list) => competencies.map(name => ({ name, done: list.some(c => c.competencies?.includes(name)) }));
+      return [
+        { title: '필수교양', note: '6개 역량의 칸을 모두 채워요', category: 'essential', items: byCompetency(essential) },
+        { title: '균형교양 · 영역', note: '3개 영역마다 1칸 이상 채워요', items: areas.map(name => ({ name, done: balance.some(c => c.area === name && c.competencies?.some(tag => competencies.includes(tag))) })) },
+        { title: '균형교양 · 핵심역량', note: '6개 역량마다 1칸 이상 채워요', category: 'balance', items: byCompetency(balance) }
+      ];
+    }
+
     function renderGeneralCompletion(courses) {
+      const checklistState = new Map(
+        [...$('#general-checklist').querySelectorAll('details[data-checklist]')]
+          .map(card => [card.dataset.checklist, card.open])
+      );
+      $('#general-checklist').innerHTML = generalChecklist(courses).map((group, index) => {
+        const count = group.items.filter(item => item.done).length;
+        return `<details class="general-check-card" data-checklist="${index}" ${checklistState.get(String(index)) === true ? 'open' : ''}>
+          <summary class="general-check-heading"><h3>${group.title}</h3><b>${count === group.items.length ? '충족' : '확인 필요'} · ${count}/${group.items.length}</b><span class="check-chevron" aria-hidden="true">⌄</span></summary>
+          <p>${group.note}</p>
+          <ul>${group.items.map(item => {
+            const text = `<span>${item.done ? '✓' : '○'} ${item.name}</span><small>${item.done ? '충족' : '미충족'}</small>`;
+            return `<li class="${item.done ? 'check-done' : 'check-pending'}">${group.category
+              ? `<button type="button" data-general-category="${group.category}" data-general-competency="${esc(item.name)}" aria-label="${esc(item.name)} ${item.done ? '충족' : '미충족'} · 과목 보기">${text}</button>`
+              : `<div>${text}</div>`}</li>`;
+          }).join('')}</ul>
+          ${group.category ? '<p class="check-help">역량을 누르면 해당 과목으로 이동해요.</p>' : ''}
+        </details>`;
+      }).join('');
       const competencies = ['주도적사고', '융합적탐색', '창의적해결', '소통형리더십', '글로벌감각', '사회적기여'];
       const rows = [
         { category: 'essential', label: '필수교양', area: '', name: '필수' },
@@ -680,17 +711,10 @@
       });
     }
 
-    $('#general-completion').addEventListener('click', (event) => {
+    $('#general-progress').addEventListener('click', (event) => {
       const button = event.target.closest('[data-general-category]');
       if (button) goToGeneralCompetency(button.dataset.generalCategory, button.dataset.generalCompetency);
     });
-
-    function renderAreas(selector, values) {
-      $(selector).innerHTML =
-        Object.entries(values)
-          .map(([name, count]) => `<div class="area-status"><span>${esc(name)}</span><b>${count}과목</b></div>`)
-          .join('') || '<p class="muted">영역을 지정한 과목을 추가하면 표시돼요.</p>';
-    }
 
     function render() {
       const s = calculate(selected);
@@ -772,8 +796,6 @@
         : '<p class="empty">아직 체크한 과목이 없어요.<br>교육과정에서 들은 과목을 선택해 주세요.</p>';
 
       $('#reset').disabled = !s.courses.length;
-      renderAreas('#areas', s.areas);
-      renderAreas('#competencies', s.competencies);
       renderGeneralCompletion(s.courses);
     }
 
