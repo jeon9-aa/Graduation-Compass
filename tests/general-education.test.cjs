@@ -116,7 +116,7 @@ test('nested groups, filters, completion and saved expansion work together', () 
   const run = code => vm.runInContext(code, context);
   run(`generalEducation = data; DATA.courses = data.courses; DATA.areas = []; DATA.competencies = data.competencies; DATA.total = 130; renderCourses(calculate(selected));`);
   assert.equal((element('#courses').innerHTML.match(/class="competency-group"/g) || []).length, 12);
-  assert.match(element('#courses').innerHTML, /교양필수/);
+  assert.match(element('#courses').innerHTML, /필수교양/);
   assert.match(element('#courses').innerHTML, /균형교양/);
   run(`selected.add(DATA.courses.find(c => c.name === '대학생활과진로설계').id); opened.add('essential-competency-0'); renderCourses(calculate(selected));`);
   assert.equal(run('calculate(selected).total'), 1);

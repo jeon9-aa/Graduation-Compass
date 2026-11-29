@@ -434,6 +434,11 @@
 
     }
 
+    function electiveTarget(credits) {
+      if (credits?.['일반전공 선택'] == null) return null;
+      return credits['일반전공 선택'] + (credits['심화전공'] ?? 0);
+    }
+
     function start(p, seed = false) {
       p = normalizeProfile(p);
       migrateCourseStorage(p);
@@ -462,7 +467,7 @@
       DATA.total = rule?.credits['졸업 필요학점'] ?? null;
       DATA.categories = demo.categories.map((c) => ({
         ...c,
-        target: null,
+        target: c.id === 'elective' ? electiveTarget(rule?.credits) : null,
         method: '체크한 과목의 학점을 합산해요.'
       }));
       DATA.courses = (program?.courses || [])
@@ -489,6 +494,8 @@
       $('#dashboard').hidden = false;
       $('#header-source').hidden = false;
       $('#profile-label').textContent = `${p.entry}학번 · ${p.major || p.department} · ${p.college}`;
+
+      $('.general-matrix').open = !window.matchMedia('(max-width: 800px)').matches;
 
       $('#search').value = '';
       $('#grade-filter').value = 'all';
@@ -805,7 +812,7 @@
           .map(c => {
             const creditKeys = { common: '전공 공통·필수', elective: '일반전공 선택', essential: '교양 필수', balance: '균형교양', free: '자유선택 등' };
             const earned = c.id === 'common' ? s.byCategory.common + s.byCategory.required : s.byCategory[c.id];
-            const target = rule?.credits[creditKeys[c.id]] ?? '—';
+            const target = (c.id === 'elective' ? electiveTarget(rule?.credits) : rule?.credits[creditKeys[c.id]]) ?? '—';
             const label = c.id === 'common' ? '전공공통·필수' : c.id === 'free' ? '자유선택 등' : c.name;
             const color = c.id === 'common' ? `linear-gradient(90deg, ${c.color} 50%, ${DATA.categories.find(item => item.id === 'required').color} 50%)` : c.color;
             return `<div><i style="background:${color}"></i>${label}<b aria-label="${label} 이수 ${earned}학점 / 필요 ${target}학점"><strong class="legend-earned">${earned}</strong><span class="legend-target"> / ${target}</span></b></div>`;

@@ -439,7 +439,6 @@ input[type="checkbox"] {
 
 .metrics span {
   display: block;
-  font-size: 11px;
   color: #839275;
 }
 
@@ -564,6 +563,8 @@ input[type="checkbox"] {
 }
 
 .filters {
+  border: 1px solid var(--line);
+  border-radius: 8px;
   display: flex;
   gap: 8px;
   margin-bottom: 17px;
@@ -959,6 +960,7 @@ input[type="checkbox"] {
 }
 
 .completed-item {
+  min-height: 78px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -983,8 +985,12 @@ input[type="checkbox"] {
   padding: 20px 8px;
 }
 
+#completed-courses {
+  min-height: 360px;
+}
+
 #completed {
-  max-height: 300px;
+  max-height: 420px;
   overflow: auto;
 }
 
@@ -1236,10 +1242,6 @@ dialog .primary {
     font-size: 26px;
   }
 
-  .brand small {
-    font-size: 7px;
-  }
-
   .top-right .badge {
     font-size: 9px;
     padding: 3px 7px;
@@ -1302,10 +1304,6 @@ dialog .primary {
 
   .metrics b {
     font-size: 29px;
-  }
-
-  .metrics span {
-    font-size: 10px;
   }
 
   .summary-foot {
@@ -1385,7 +1383,6 @@ dialog .primary {
   }
 
   .brand { padding: 0; min-height: 44px; min-width: 0; white-space: nowrap; }
-  .brand small { font-size: 8px; }
   .brand-icon { flex-shrink: 0; }
   .top-right { max-width: none; gap: 8px; flex-shrink: 0; margin-left: auto; }
   .top-right .badge { display: none; }
