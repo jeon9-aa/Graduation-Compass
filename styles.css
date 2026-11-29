@@ -387,7 +387,14 @@ input[type="checkbox"] {
 .course-add-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .course-add-row #add-course { flex-shrink: 0; }
 .course-add-row #course-note { min-width: 0; }
-.course-source { font-size: 12px; color: var(--green); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;  border: none; }
+.course-source {
+  font-size: 12px;
+  color: var(--green);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: none;
+  margin-left: auto;
+}
 
 .outline {
   background: #fff;
@@ -679,7 +686,6 @@ input[type="checkbox"] {
 }
 
 .category-credit {
-  margin-left: auto;
   font-size: 12px;
   color: #849575;
 }
