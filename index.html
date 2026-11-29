@@ -880,15 +880,15 @@
           <p>균형교양은 3개 영역별 각 1과목 이상 이수, 6개 역량별 각 1과목 이상 이수 기준이 있어요.</p>
           <div class="general-examples">
             <figure>
-              <figcaption> <필수교양을 제외한 뒤, 각 행과 열에 하나 이상 체크 되어있으면 균형교양 졸업요건 달성 성공입니다.></figcaption>
+              <figcaption>&lt;필수교양 행을 제외한 뒤, 각 행과 열에 하나 이상 체크 되어있으면 <strong>균형교양 졸업요건</strong> 달성 <span class="example-success">성공</span>입니다.&gt;</figcaption>
               <a href="./assets/general-complete.png" target="_blank" rel="noopener" aria-label="균형교양 충족 예시 원본 크게 보기 (새 탭)"><img src="./assets/general-complete.png" alt="균형교양 3개 행과 6개 열에 각각 하나 이상의 체크가 있는 충족 예시"></a>
               </figure>
             <figure>
-              <figcaption><균형교양 졸업요건 실패, 모든 행에 체크가 하나 이상(필수교양 제외) 있어야 합니다.></figcaption>
+              <figcaption>&lt;<strong>균형교양 졸업요건</strong> <span class="example-failure">실패</span>, 모든 행에 체크가 하나 이상(필수교양 제외) 있어야 합니다.&gt;</figcaption>
               <a href="./assets/general-missing-area.png" target="_blank" rel="noopener" aria-label="영역 미충족 예시 원본 크게 보기 (새 탭)"><img src="./assets/general-missing-area.png" alt="자연과학기술영역 행에 체크가 없어 균형교양 요건을 충족하지 못한 예시"></a>
             </figure>
             <figure>
-              <figcaption><균형교양 졸업요건 실패, 모든 열에 체크가 하나 이상(필수교양 제외) 있어야 합니다.></figcaption>
+              <figcaption>&lt;<strong>균형교양 졸업요건</strong> <span class="example-failure">실패</span>, 모든 열에 체크가 하나 이상(필수교양 제외) 있어야 합니다.&gt;</figcaption>
               <a href="./assets/general-missing-competency.png" target="_blank" rel="noopener" aria-label="핵심역량 미충족 예시 원본 크게 보기 (새 탭)"><img src="./assets/general-missing-competency.png" alt="필수교양을 제외하면 사회적기여 열에 체크가 없어 균형교양 요건을 충족하지 못한 예시"></a>
 
             </figure>
@@ -916,14 +916,15 @@
 
     $('#about').addEventListener('click', () => {
       openDialog(`
+        <div class="glossary">
         <h2>용어 설명</h2>
-        <p>전공필수: 본인 전공 과목 중에서 반드시 이수해야 하는 과목, 한 과목이라도 빠지면 졸업 불가</p>
-        <p>전공공통: 학부 내 여러 전공이 함께 듣는 전공필수 과목</p>
-        <p>전공선택: 본인 전공 과목 중에서 본인이 골라서 듣는 과목, 이수 기준과 최소 이수 학점만 채우면 됨</p>
-        <p>필수교양: 전공과 무관하게 대학의 모든 학생이 반드시 들어야 하는 교양, 미이수 시 졸업 불가</p>
-        <p>균형교양: 교양 중 원하는 것을 골라 듣는 과목, 영역별/총합 최소 이수 학점 충족 필요</p>
-        <p>자유선택: 전공·교양의 필수 학점을 다 채우고 남은 나머지 졸업 학점을 채우는 용</p>
-
+        <p><strong>전공필수</strong>: 본인 전공 과목 중에서 반드시 이수해야 하는 과목, 한 과목이라도 빠지면 졸업 불가</p>
+        <p><strong>전공공통</strong>: 학부 내 여러 전공이 함께 듣는 전공필수 과목</p>
+        <p><strong>전공선택</strong>: 본인 전공 과목 중에서 본인이 골라서 듣는 과목, 이수 기준과 최소 이수 학점만 채우면 됨</p>
+        <p><strong>필수교양</strong>: 전공과 무관하게 대학의 모든 학생이 반드시 들어야 하는 교양, 미이수 시 졸업 불가</p>
+        <p><strong>균형교양</strong>: 교양 중 원하는 것을 골라 듣는 과목, 영역별/총합 최소 이수 학점 충족 필요</p>
+        <p><strong>자유선택</strong>: 전공·교양의 필수 학점을 다 채우고 남은 나머지 졸업 학점을 채우는 용</p>
+        </div>
       `);
     });
 

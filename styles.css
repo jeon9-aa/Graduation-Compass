@@ -514,7 +514,7 @@ input[type="checkbox"] {
 }
 
 .legend > div {
-  font-size: 11px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1060,6 +1060,9 @@ dialog:has(.general-examples) { width: 960px; max-height: calc(100dvh - 32px); o
 .general-examples a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .general-examples img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 .general-examples figcaption { margin-top: 10px; font-size: 14px; line-height: 1.7; }
+.general-examples .example-success { color: #1d4ed8; }
+.general-examples .example-failure { color: #dc2626; }
+.general-examples figcaption strong { font-weight: 700; }
 dialog .example-help { font-size: 12px; }
 
 dialog h2 {
@@ -1072,6 +1075,15 @@ dialog p {
   line-height: 1.9;
   color: #758967;
   margin: 14px 0;
+}
+
+dialog .glossary p {
+  font-size: 16px;
+}
+
+dialog .glossary strong {
+  font-weight: 700;
+  color: var(--ink);
 }
 
 dialog .primary {
@@ -1408,7 +1420,7 @@ dialog .primary {
 
   .muted, .heading .muted, .section-heading p,
   .category-credit, .competency-count, .course-meta, .credit,
-  .summary-foot, .metrics span, .legend > div, .footnote, .save-note,
+  .summary-foot, .metrics span, .footnote, .save-note,
   .areas-panel .text-btn {
     font-size: 12px;
   }
@@ -1487,8 +1499,9 @@ dialog .primary {
   .course-source { font-size: 11px; padding: 6px; white-space: nowrap; }
   .category-credit { white-space: nowrap; }
   .mark { flex-shrink: 0; }
-  .general-progress-heading > div { flex-basis: 100%; }
-  .general-progress-actions { width: 100%; justify-content: space-between; gap: 8px; }
+  .general-progress-heading { flex-wrap: nowrap; gap: 8px; }
+  .general-progress-heading > div { flex: 1 1 auto; min-width: 0; }
+  .general-progress-actions { width: auto; justify-content: flex-end; gap: 8px; }
   .table-scroll-hint { display: block; font-size: 12px; color: var(--green); }
   .general-table-scroll { margin-top: 8px; }
   .general-category-column { width: 64px; }
