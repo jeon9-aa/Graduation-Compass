@@ -373,9 +373,21 @@ input[type="checkbox"] {
   flex-shrink: 0;
 }
 
-.heading > .outline {
-  flex-shrink: 0;
+.heading > div { flex: 1; }
+.heading-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.heading-title-row .heading-title { min-width: 0; }
+.heading-title-row .source-button { flex-shrink: 0;  border: none; }
+.heading #profile-label {
+  width: 100%;
+  max-width: none;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow-x: auto;
 }
+.course-add-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.course-add-row #add-course { flex-shrink: 0; }
+.course-add-row #course-note { min-width: 0; }
+.course-source { font-size: 12px; color: var(--green); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;  border: none; }
 
 .outline {
   background: #fff;
@@ -671,22 +683,6 @@ input[type="checkbox"] {
   color: #849575;
 }
 
-.description {
-  padding: 11px 18px;
-  font-size: 11px;
-  color: #819573;
-  border-block: 1px solid #edf0e6;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.description button {
-  font-size: 11px;
-  margin-left: auto;
-  white-space: nowrap;
-}
-
 .course-row {
   display: flex;
   gap: 12px;
@@ -813,6 +809,7 @@ input[type="checkbox"] {
 .general-check-card .check-help { font-size: 12px; color: var(--muted); }
 .general-rule-note { margin: 16px 0; font-size: 14px; }
 .general-matrix > summary { cursor: pointer; padding: 12px 0; font-size: 14px; min-height: 48px; }
+.general-matrix { margin-bottom: 16px; }
 
 @media (max-width: 800px) {
   .general-checklist { grid-template-columns: 1fr; gap: 6px; }
@@ -1020,7 +1017,7 @@ input[type="checkbox"] {
 }
 
 .general-progress-body {
-  margin-top: 16px;
+  margin-top: 4px;
 }
 
 
@@ -1049,6 +1046,15 @@ dialog::backdrop {
   background: #1e332a66;
   backdrop-filter: blur(3px);
 }
+
+dialog:has(.general-examples) { width: 960px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.general-examples { display: grid; gap: 24px; margin-top: 20px; }
+.general-examples figure { margin: 0; }
+.general-examples a { display: block; border-radius: 8px; }
+.general-examples a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.general-examples img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+.general-examples figcaption { margin-top: 10px; font-size: 14px; line-height: 1.7; }
+dialog .example-help { font-size: 12px; }
 
 dialog h2 {
   font-size: 24px;
@@ -1330,10 +1336,6 @@ dialog .primary {
     padding: 12px 15px;
   }
 
-  .description {
-    padding: 10px 15px;
-  }
-
   .panel {
     padding: 20px;
   }
@@ -1377,14 +1379,15 @@ dialog .primary {
   header {
     height: auto;
     min-height: 76px;
-    flex-wrap: wrap;
-    gap: 8px 16px;
+    flex-wrap: nowrap;
+    gap: 8px;
     padding: 12px max(16px, env(safe-area-inset-left));
   }
 
-  .brand { padding: 0; min-height: 44px; }
-  .brand small { font-size: 9px; }
-  .top-right { max-width: none; gap: 8px; }
+  .brand { padding: 0; min-height: 44px; min-width: 0; white-space: nowrap; }
+  .brand small { font-size: 8px; }
+  .brand-icon { flex-shrink: 0; }
+  .top-right { max-width: none; gap: 8px; flex-shrink: 0; margin-left: auto; }
   .top-right .badge { display: none; }
   .top-right .text-btn { display: block; }
 
@@ -1406,7 +1409,7 @@ dialog .primary {
     font-size: 14px;
   }
 
-  .muted, .heading .muted, .section-heading p, .description,
+  .muted, .heading .muted, .section-heading p,
   .category-credit, .competency-count, .course-meta, .credit,
   .summary-foot, .metrics span, .legend > div, .footnote, .save-note,
   .areas-panel .text-btn {
@@ -1419,6 +1422,13 @@ dialog .primary {
 
   .workspace > *, .heading > *, .metrics > div { min-width: 0; }
   .heading { flex-wrap: wrap; }
+  .heading > div { flex-basis: 100%; }
+  .heading-title-row { gap: 8px; align-items: flex-start; }
+  .heading-title-row h1 { font-size: clamp(20px, 5.5vw, 27px); }
+  .heading-title-row .source-button { font-size: 11px; padding: 6px; margin-top: 2px; }
+  .course-add-row { gap: 10px; }
+  .course-add-row #course-note { font-size: 12px; line-height: 1.6; }
+  #about { font-size: 12px; padding: 6px 0 6px 6px; white-space: nowrap; }
   .heading-title h1 { flex-shrink: 1; }
   .heading .muted { max-width: none; overflow-wrap: anywhere; }
   .summary-main, .panel { padding: 20px 16px; }
@@ -1470,8 +1480,16 @@ dialog .primary {
   .completed-item { gap: 12px; }
   .completed-item button { min-width: 44px; flex-shrink: 0; }
   .course-group summary { flex-wrap: wrap; gap: 8px; }
+  .course-group > summary {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) auto auto 12px;
+    gap: 6px;
+    padding: 10px;
+  }
+  .course-group > summary h3 { font-size: 14px; }
+  .course-source { font-size: 11px; padding: 6px; white-space: nowrap; }
+  .category-credit { white-space: nowrap; }
   .mark { flex-shrink: 0; }
-  .description { flex-wrap: wrap; }
   .general-progress-heading > div { flex-basis: 100%; }
   .general-progress-actions { width: 100%; justify-content: space-between; gap: 8px; }
   .table-scroll-hint { display: block; font-size: 12px; color: var(--green); }
