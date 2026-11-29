@@ -42,7 +42,7 @@
       <div class="steps">
         <span>01 내 조건 선택</span>
         <span>02 들은 과목 체크</span>
-        <span>03 남은 요건 확인</span>
+        <span>03 이수 현황 확인</span>
       </div>
     </section>
 
@@ -147,7 +147,7 @@
       </div>
       <div class="general-progress-body">
       <div id="general-checklist" class="general-checklist"></div>
-      <p class="general-rule-note">균형교양 18칸을 모두 채울 필요는 없어요. 한 과목으로 해당 영역과 핵심역량을 함께 채울 수 있어요. 졸업에 필요한 학점은 ‘남은 요건’에서 별도로 확인하세요.</p>
+      <p class="general-rule-note">균형교양 18칸을 모두 채울 필요는 없어요. 한 과목으로 해당 영역과 핵심역량을 함께 채울 수 있어요. 졸업에 필요한 학점은 상단 학점 현황에서 확인하세요.</p>
       <details class="general-matrix">
       <summary>전체 이수표 보기 · 영역 × 핵심역량</summary>
       <p class="table-scroll-hint">표를 좌우로 밀어 모든 역량을 확인하세요. 칸을 누르면 과목으로 이동해요.</p>
@@ -213,16 +213,6 @@
       </section>
 
       <aside class="side">
-        <section class="panel" id="remaining-requirements" tabindex="-1">
-          <div class="section-heading">
-            <h2>남은 요건</h2>
-            <span class="badge">실시간 반영</span>
-          </div>
-          <div id="requirements"></div>
-          <p class="footnote">학과 지정 과목·졸업자격인증·학적별 예외는 학과 원문에서 확인해요.</p>
-          <button class="text-btn" type="button" data-source="certification">졸업자격인증 기준 보기 ↗</button>
-        </section>
-
         <section class="panel">
           <div class="section-heading">
             <h2>이수한 과목 <span id="completed-count" class="badge">0</span></h2>
@@ -238,7 +228,6 @@
     <nav class="mobile-nav" aria-label="졸업 현황 바로가기">
       <a href="#credit-summary">학점 현황</a>
       <a href="#course-selection">과목 체크</a>
-      <a href="#remaining-requirements">남은 요건</a>
     </nav>
 
     <footer>
@@ -739,43 +728,19 @@
 
       $('#legend').innerHTML =
         DATA.categories
-          .map(
-            (c) =>
-              `<div><i style="background:${c.color}"></i>${c.name}<b>${s.byCategory[c.id]}</b></div>`
-          )
+          .filter(c => c.id !== 'required')
+          .map(c => {
+            const creditKeys = { common: '전공 공통·필수', elective: '일반전공 선택', essential: '교양 필수', balance: '교양 선택', free: '자유선택 등' };
+            const earned = c.id === 'common' ? s.byCategory.common + s.byCategory.required : s.byCategory[c.id];
+            const target = rule?.credits[creditKeys[c.id]] ?? '—';
+            const label = c.id === 'common' ? '전공공통·필수' : c.id === 'free' ? '자유선택 등' : c.name;
+            const color = c.id === 'common' ? `linear-gradient(90deg, ${c.color} 50%, ${DATA.categories.find(item => item.id === 'required').color} 50%)` : c.color;
+            return `<div><i style="background:${color}"></i>${label}<b aria-label="${label} 이수 ${earned}학점 / 필요 ${target}학점"><strong class="legend-earned">${earned}</strong><span class="legend-target"> / ${target}</span></b></div>`;
+          })
           .join('') +
         `<div><i style="background:#e2e7dc"></i>남은 학점<b>${DATA.total ? s.remaining : '—'}</b></div>`;
 
       renderCourses(s);
-
-      const by = s.byCategory;
-      const applied = {
-        '졸업 필요학점': s.total,
-        '전공 공통·필수': by.common + by.required,
-        '일반전공 선택': by.elective,
-        '일반전공 소계': by.common + by.required + by.elective,
-        '교양 필수': by.essential,
-        '교양 선택': by.balance,
-        '교양 합계': by.essential + by.balance
-      };
-
-      const reqHtml = Object.entries(applied)
-        .filter(([keyName]) => rule?.credits[keyName] != null)
-        .map(
-          ([keyName, count]) =>
-            `<div class="requirement"><span>${keyName}</span><span class="requirement-progress"><small>(${count} / ${rule.credits[keyName]})</small><b>${Math.max(0, rule.credits[keyName] - count)}학점 남음</b></span></div>`
-        )
-        .join('');
-
-      $('#requirements').innerHTML = reqHtml || '<p class="muted">학점 기준 미확인</p>';
-      if (s.mandatory.length) {
-        $('#requirements').innerHTML += `
-          <details>
-            <summary>목록의 미이수 공통·필수 과목 (${s.mandatory.length})</summary>
-            ${s.mandatory.map((c) => esc(c.name)).join(' · ')}
-          </details>
-        `;
-      }
 
       $('#completed-count').textContent = s.courses.length;
       $('#completed').innerHTML = s.courses.length
@@ -857,7 +822,7 @@
       openDialog(`
         <h2>졸업까지의 길을<br>조금 더 쉽게.</h2>
         <p>부경대 「사유와 표현」 팀 프로젝트에서 출발했어요. 재학생 13명 중 9명은 신입생 때 졸업요건 파악이 어려웠고, 10명은 검색이나 선배·지인을 통해 정보를 얻었다고 답했어요.</p>
-        <p>내 조건 선택 → 들은 과목 체크 → 남은 요건 확인이라는 흐름을 구현한 시연용 앱이에요. 설문은 참여자 13명의 응답으로 모든 재학생을 대표하지 않아요.</p>
+        <p>내 조건 선택 → 들은 과목 체크 → 이수 현황 확인이라는 흐름을 구현한 시연용 앱이에요. 설문은 참여자 13명의 응답으로 모든 재학생을 대표하지 않아요.</p>
         <p>학교 자료에서 가져온 학점 기준을 표시해요. 과목 체크는 현재 브라우저에만 저장돼요. 파일을 옮기거나 다른 브라우저로 열면 기록이 이어지지 않을 수 있어요.</p>
       `);
     });
