@@ -267,6 +267,7 @@
         { id: 'elective', name: '전공선택', color: '#78a88a' },
         { id: 'essential', name: '필수교양', color: '#d6a550' },
         { id: 'balance', name: '균형교양', color: '#a18ab6' },
+        { id: 'teaching', name: '교직필수', color: '#b17e62' },
         { id: 'free', name: '자유선택', color: '#91a3b3' }
       ]
     };
@@ -365,7 +366,7 @@
           ])
         ),
         mandatory: DATA.courses.filter(
-          (c) => ['common', 'required', 'essential'].includes(c.category) && !c.choice && !unique.has(c.id)
+          (c) => ['common', 'required', 'essential', 'teaching'].includes(c.category) && !c.choice && !unique.has(c.id)
         ),
         choiceMet: courses.some((c) => c.choice)
       };
@@ -435,8 +436,8 @@
     }
 
     function electiveTarget(credits) {
-      if (credits?.['일반전공 선택'] == null) return null;
-      return credits['일반전공 선택'] + (credits['심화전공'] ?? 0);
+      if (credits?.['일반전공 선택'] == null && credits?.['심화전공'] == null) return null;
+      return (credits['일반전공 선택'] ?? 0) + (credits['심화전공'] ?? 0);
     }
 
     function start(p, seed = false) {
@@ -457,7 +458,7 @@
             !r.major
         );
 
-      program = directory[p.major || p.department];
+      program = directory[`${p.department}::${p.major || p.department}`] || directory[p.major || p.department];
       unit = catalog.entries.find(
         (r) => r.college === p.college &&
           (r.department || r.college) === p.department &&
@@ -465,13 +466,15 @@
       );
 
       DATA.total = rule?.credits['졸업 필요학점'] ?? null;
-      DATA.categories = demo.categories.map((c) => ({
+      DATA.categories = demo.categories
+        .filter((c) => c.id !== 'teaching' || program?.courses.some((course) => course.category === 'teaching'))
+        .map((c) => ({
         ...c,
         target: c.id === 'elective' ? electiveTarget(rule?.credits) : null,
         method: '체크한 과목의 학점을 합산해요.'
       }));
       DATA.courses = (program?.courses || [])
-        .map((c, idx) => ({ ...c, id: `course-${idx}` }))
+        .map((c, idx) => ({ ...c, id: c.id || `course-${idx}` }))
         .concat(generalEducation.courses)
         .concat(read(`${storageKey(p)}:custom`, []));
       DATA.areas = [...new Set(DATA.courses.map((c) => c.area).filter(Boolean))];
@@ -551,7 +554,7 @@
       const status = $('#status-filter').value;
       return (DATA.courses || []).filter(c =>
         (!query || c.name.toLowerCase().includes(query)) &&
-        (grade === 'all' || String(c.year) === grade) &&
+        (grade === 'all' || (c.years || [c.year]).some((year) => String(year) === grade)) &&
         (status === 'all' || (status === 'done' ? selected.has(c.id) : !selected.has(c.id)))
       );
     }
@@ -570,7 +573,7 @@
       $('#search-suggestions').innerHTML = matches.length
         ? `<p>${matches.length}개 과목 · 선택하면 목록으로 이동해요${matches.length > 8 ? ' (상위 8개 표시)' : ''}</p><ul>${matches.slice(0, 8).map(c => {
             const category = DATA.categories.find(cat => cat.id === c.category)?.name || '';
-            return `<li><button type="button" data-search-course="${esc(c.id)}"><span>${esc(c.name)}</span><small>${esc(category)} · ${c.credits}학점${c.year ? ` · ${c.year}학년` : ''}${selected.has(c.id) ? ' · 이수' : ''}</small></button></li>`;
+            return `<li><button type="button" data-search-course="${esc(c.id)}"><span>${esc(c.name)}</span><small>${esc(category)} · ${c.credits}학점${c.year ? ` · ${(c.years || [c.year]).join('·')}학년` : ''}${selected.has(c.id) ? ' · 이수' : ''}</small></button></li>`;
           }).join('')}</ul>`
         : '<p>일치하는 과목이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
       $('#search-suggestions').hidden = false;
@@ -642,11 +645,11 @@
           const renderRows = (courses) => courses
             .map((c) => {
               const tags = [
-                c.year ? `${c.year}학년` : '',
+                c.year ? `${(c.years || [c.year]).join('·')}학년` : '',
                 c.semester ? `${c.semester}학기` : '',
                 c.choice
                   ? `<i>${esc(c.choiceLabel || '선택 묶음 · 둘 중 1과목')}</i>`
-                  : ['common', 'required', 'essential'].includes(cat.id)
+                  : ['common', 'required', 'essential', 'teaching'].includes(cat.id)
                     ? '<i>필수 지정</i>'
                     : '',
                 c.area ? `<i>${esc(c.area)}</i>` : '',
@@ -810,7 +813,7 @@
         DATA.categories
           .filter(c => c.id !== 'required')
           .map(c => {
-            const creditKeys = { common: '전공 공통·필수', elective: '일반전공 선택', essential: '교양 필수', balance: '균형교양', free: '자유선택 등' };
+            const creditKeys = { common: '전공 공통·필수', elective: '일반전공 선택', essential: '필수교양', balance: '균형교양', free: '자유선택 등', teaching: '교직과목' };
             const earned = c.id === 'common' ? s.byCategory.common + s.byCategory.required : s.byCategory[c.id];
             const target = (c.id === 'elective' ? electiveTarget(rule?.credits) : rule?.credits[creditKeys[c.id]]) ?? '—';
             const label = c.id === 'common' ? '전공공통·필수' : c.id === 'free' ? '자유선택 등' : c.name;

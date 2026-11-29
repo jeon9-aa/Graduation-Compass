@@ -50,3 +50,45 @@ test('computer engineering elective target includes advanced credits for each en
     .every(r => electiveTarget(r.credits) === 53)`), true);
   assert.equal(run('electiveTarget(null)'), null);
 });
+
+test('all catalog programs load the correct department, credits and every course category', () => {
+  const { run } = app();
+  const results = JSON.parse(run(`JSON.stringify(catalog.entries.flatMap(entry =>
+    (entry.majors.length ? entry.majors : ['']).map(major => {
+      start({ entry: '2026', college: entry.college, department: entry.department, major });
+      return { department: entry.department, major, actualDepartment: program?.department,
+        actualMajor: program?.major, total: DATA.total, goal: program?.credits['졸업 필요학점'],
+        courses: program?.courses.length, visible: DATA.courses.every(c => DATA.categories.some(k => k.id === c.category)),
+        stableIds: program?.courses.every(c => DATA.courses.some(loaded => loaded.id === c.id && loaded.name === c.name)) };
+    })))`));
+  assert.equal(results.length, 90);
+  for (const result of results) {
+    assert.equal(result.actualDepartment, result.department);
+    assert.equal(result.actualMajor, result.major);
+    assert.equal(result.total, result.goal);
+    assert.ok(result.courses > 0);
+    assert.equal(result.visible, true);
+    assert.equal(result.stableIds, true);
+  }
+});
+
+test('combined academic years are searchable in either year and counted once', () => {
+  const { run, element } = app();
+  run(`const r = catalog.creditRules.find(r => r.year === 2026 && r.major === '국제학전공');
+    start({ ...r, entry: '2026' });`);
+  element('#search').value = '국제지역학세미나';
+  for (const year of ['3', '4']) {
+    element('#grade-filter').value = year;
+    assert.equal(run('matchingCourses().length'), 1);
+  }
+  run('selected.add(matchingCourses()[0].id);');
+  assert.equal(run('calculate(selected).total'), 3);
+});
+
+test('education majors use advanced elective credits even when the general elective column is a dash', () => {
+  const { run } = app();
+  run(`const r = catalog.creditRules.find(r => r.year === 2026 && r.major === '기관공학전공');
+    start({ ...r, entry: '2026' });`);
+  assert.equal(run('electiveTarget(rule.credits)'), 48);
+  assert.equal(run('DATA.courses.filter(c => c.category === "teaching").reduce((sum,c) => sum+c.credits,0)'), 28);
+});
