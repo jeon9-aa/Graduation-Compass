@@ -280,7 +280,7 @@
     let profile = null;
     let selected = new Set();
     let demoMode = false;
-    let opened = new Set(['common', 'required', 'essential', 'balance']);
+    let opened = new Set([]);
 
     function read(key, fallback) {
       try {
@@ -325,7 +325,6 @@
         let previous;
         try { previous = JSON.parse(rawProfile); } catch { continue; }
         if (!previous || typeof previous !== 'object') continue;
-        // Only reuse ordinary profiles whose obsolete fields were empty.
         if (Object.entries(previous).some(([field, value]) =>
           !['entry', 'college', 'department', 'major'].includes(field) && value)) continue;
         if (storageKey(previous) !== target || read(target + suffix, null) !== null) continue;
@@ -767,7 +766,6 @@
     function goToGeneralCompetency(category, competency) {
       const index = generalEducation.competencies.indexOf(competency);
       if (!['essential', 'balance'].includes(category) || index < 0) return;
-      // Clear filters so the destination always shows its courses.
       $('#search').value = '';
       $('#grade-filter').value = 'all';
       $('#status-filter').value = 'all';
