@@ -4,6 +4,18 @@ const vm = require('node:vm');
 const test = require('node:test');
 const data = JSON.parse(fs.readFileSync('general-education.json', 'utf8'));
 
+test('credit rules use the balance education key and preserve computer engineering targets', () => {
+  const rules = JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')).catalog.creditRules;
+  assert.ok(rules.length > 0);
+  for (const rule of rules) {
+    assert.ok('균형교양' in rule.credits);
+    assert.equal('교양 선택' in rule.credits, false);
+  }
+  const computerRules = rules.filter(rule => rule.major === '컴퓨터공학전공');
+  assert.equal(computerRules.length, 4);
+  for (const rule of computerRules) assert.equal(rule.credits['균형교양'], 31);
+});
+
 test('general checklist requires all essential competencies and balance row/column coverage, not all 18 cells', () => {
   const context = vm.createContext({
     document: { querySelector() { return { addEventListener() {} }; }, addEventListener() {} }, console
@@ -104,8 +116,8 @@ test('nested groups, filters, completion and saved expansion work together', () 
   const run = code => vm.runInContext(code, context);
   run(`generalEducation = data; DATA.courses = data.courses; DATA.areas = []; DATA.competencies = data.competencies; DATA.total = 130; renderCourses(calculate(selected));`);
   assert.equal((element('#courses').innerHTML.match(/class="competency-group"/g) || []).length, 12);
-  assert.match(element('#courses').innerHTML, /교양 필수/);
-  assert.match(element('#courses').innerHTML, /교양 선택/);
+  assert.match(element('#courses').innerHTML, /교양필수/);
+  assert.match(element('#courses').innerHTML, /균형교양/);
   run(`selected.add(DATA.courses.find(c => c.name === '대학생활과진로설계').id); opened.add('essential-competency-0'); renderCourses(calculate(selected));`);
   assert.equal(run('calculate(selected).total'), 1);
   assert.equal(run('calculate(selected).byCategory.essential'), 1);
