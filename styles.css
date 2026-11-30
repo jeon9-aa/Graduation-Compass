@@ -963,6 +963,7 @@ input[type="checkbox"] {
 }
 
 .general-progress-actions .text-btn {
+  color: var(--accent);
   white-space: nowrap;
 }
 
