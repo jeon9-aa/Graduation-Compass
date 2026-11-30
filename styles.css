@@ -729,6 +729,7 @@ input[type="checkbox"] {
   align-self: center;
 }
 .general-check-card[open] .check-chevron,
+.course-group[open] > summary .check-chevron,
 .general-matrix[open] > summary .check-chevron { transform: rotate(180deg); }
 
 .general-check-heading h3 { font-size: 16px; }
@@ -1462,7 +1463,7 @@ html { scroll-padding-bottom: 100px; }
   .course-group summary { flex-wrap: wrap; gap: 8px; }
   .course-group > summary {
     display: grid;
-    grid-template-columns: 6px minmax(0, 1fr) auto auto 12px;
+    grid-template-columns: 6px minmax(0, 1fr) auto auto 16px;
     gap: 6px;
     padding: 10px;
   }
