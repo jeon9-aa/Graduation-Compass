@@ -326,7 +326,6 @@ input[type="checkbox"] {
 .course-add-row #course-note { min-width: 0; }
 .course-source {
   font-size: 12px;
-  color: var(--accent);
   padding: 6px 8px;
   border-radius: 6px;
   border: none;
