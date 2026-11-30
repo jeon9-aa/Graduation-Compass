@@ -982,8 +982,7 @@
       const links = [
         [unit?.graduationPageUrl, '학과 졸업안내 공식 홈페이지로 이동'],
         ...(unit?.attachments || []).map((f) => [f.url, f.name]),
-        [catalog.commonGraduationPageUrl, '학교 공통 졸업안내 공식 홈페이지로 이동'],
-        [rule?.source, '학번별 학점 원표']
+        [catalog.commonGraduationPageUrl, '학교 공통 졸업안내 공식 홈페이지로 이동']
       ];
       const creditsText = Object.entries(rule?.credits || {})
         .map(([k, v]) => `${esc(k)} ${v ?? '—'}`)
@@ -1002,10 +1001,10 @@
         <h2>용어 설명</h2>
         <p><strong>전공필수</strong>: 본인 전공 과목 중에서 반드시 이수해야 하는 과목. 한 과목이라도 빠지면 졸업 불가</p>
         <p><strong>전공공통</strong>: 학부 내 여러 전공이 함께 듣는 <strong>전공필수</strong> 과목</p>
-        <p><strong>전공선택</strong>: 본인 전공 과목 중에서 본인이 골라서 듣는 과목, 최소 이수 학점만 채우면 됨</p>
-        <p><strong>필수교양</strong>: 전공과 무관하게 대학의 모든 학생이 반드시 들어야 하는 교양. 미이수 시 졸업 불가</p>
+        <p><strong>전공선택</strong>: 본인 전공 과목 중에서 본인이 골라서 듣는 과목. 최소 이수 학점만 채우면 됨</p>
+        <p><strong>필수교양</strong>: 전공과 무관하게 대학의 모든 학생이 반드시 들어야 하는 교양. 한 역량이라도 빠지면 졸업 불가</p>
         <p><strong>균형교양</strong>: 교양 중 원하는 것을 골라 듣는 과목. <a href="#Requirements" data-source="balance" onclick="event.preventDefault()">이수 기준</a>과 최소 이수 학점만 채우면 됨</p>
-        <p><strong>자유선택</strong>: 전공·교양의 필수 학점을 다 채우고 남은 나머지 졸업 학점을 채우는 용. 전공/타전공/교양/ocu 등 자유롭게 이수 가능</p>
+        <p><strong>자유선택</strong>: 전공·교양의 필수 학점을 다 채우고도 남은 졸업 학점을 채우는 용. 전공/타전공/교양/ocu 등 자유롭게 이수 가능</p>
         </div>
       `);
     });
