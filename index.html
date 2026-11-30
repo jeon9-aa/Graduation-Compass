@@ -223,9 +223,10 @@
 
 
     <nav class="mobile-nav" aria-label="졸업 현황 바로가기">
-      <a href="#credit-summary">학점 현황</a>
+      <a href="#credit-summary" aria-current="true">학점 현황</a>
       <a href="#course-selection">과목 체크</a>
       <a href="#completed-courses">이수한 과목</a>
+      <button id="back-to-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V8m-6 6 6-6 6 6"/></svg></button>
     </nav>
 
     <footer>
@@ -515,6 +516,7 @@
 
       render();
       window.scrollTo(0, 0);
+      setActiveNavigation('#credit-summary');
     }
 
     $('#profile-form').addEventListener('submit', (e) => {
@@ -886,6 +888,50 @@
       $('#dialog').showModal();
     }
 
+    function setActiveNavigation(href) {
+      $('.mobile-nav').querySelectorAll('a').forEach(item => {
+        item.setAttribute('aria-current', String(item.getAttribute('href') === href));
+      });
+    }
+
+    function navigationSection(sections, current, threshold, atBottom = false) {
+      const last = sections[sections.length - 1];
+      const previous = sections[sections.length - 2];
+      if (atBottom && last && previous && last.top > previous.top + 2) return last.href;
+      const reached = sections.filter(section => section.top <= threshold);
+      if (!reached.length) return sections[0]?.href;
+      const latestTop = Math.max(...reached.map(section => section.top));
+      const nearest = reached.filter(section => Math.abs(section.top - latestTop) < 2);
+      // Desktop course selection and completed courses share the same row.
+      return (nearest.find(section => section.href === current && section.bottom > threshold)
+        || nearest.find(section => section.bottom > threshold) || nearest[0]).href;
+    }
+
+    function syncNavigation() {
+      if ($('#dashboard').hidden) return;
+      const links = [...$('.mobile-nav').querySelectorAll('a')];
+      const sections = links.map(link => {
+        const href = link.getAttribute('href');
+        const bounds = $(href).getBoundingClientRect();
+        return { href, top: bounds.top, bottom: bounds.bottom };
+      });
+      const current = links.find(link => link.getAttribute('aria-current') === 'true')?.getAttribute('href');
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActiveNavigation(navigationSection(sections, current, Math.min(160, window.innerHeight * 0.25), atBottom));
+    }
+
+    $('.mobile-nav').addEventListener('click', (event) => {
+      const link = event.target.closest('a');
+      if (link) setActiveNavigation(link.getAttribute('href'));
+    });
+
+    $('#back-to-top').addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      });
+    });
+
     for (const id of ['close-dialog', 'dialog-ok']) {
       $(`#${id}`).addEventListener('click', () => $('#dialog').close());
     }
@@ -1030,6 +1076,18 @@
     });
 
     async function init() {
+      let navigationFrame = null;
+      const scheduleNavigation = () => {
+        if (navigationFrame !== null) return;
+        navigationFrame = window.requestAnimationFrame(() => {
+          navigationFrame = null;
+          syncNavigation();
+        });
+      };
+      window.addEventListener('scroll', scheduleNavigation, { passive: true });
+      window.addEventListener('resize', scheduleNavigation);
+      const navigationResizeObserver = new ResizeObserver(scheduleNavigation);
+      navigationResizeObserver.observe($('#dashboard'));
       try {
         const res = await fetch('./graduation-data.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

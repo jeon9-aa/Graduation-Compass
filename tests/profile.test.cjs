@@ -51,6 +51,24 @@ test('computer engineering elective target includes advanced credits for each en
   assert.equal(run('electiveTarget(null)'), null);
 });
 
+test('bottom navigation follows scroll position and handles desktop columns', () => {
+  const { run } = app();
+  run(`const navSections = [
+    { href: '#credit-summary', top: -500, bottom: -200 },
+    { href: '#course-selection', top: 100, bottom: 1600 },
+    { href: '#completed-courses', top: 1700, bottom: 2100 }
+  ];`);
+  assert.equal(run(`navigationSection(navSections, '#credit-summary', 160)`), '#course-selection');
+  assert.equal(run(`navigationSection(navSections, '#course-selection', 160, true)`), '#completed-courses');
+  run(`navSections[2] = { href: '#completed-courses', top: 100, bottom: 500 };`);
+  assert.equal(run(`navigationSection(navSections, '#credit-summary', 160)`), '#course-selection');
+  assert.equal(run(`navigationSection(navSections, '#completed-courses', 160)`), '#completed-courses');
+  run(`navSections[1].top = -500; navSections[2].top = -500; navSections[2].bottom = -100;`);
+  assert.equal(run(`navigationSection(navSections, '#completed-courses', 160)`), '#course-selection');
+  run(`navSections[1].top = 500; navSections[2].top = 500; navSections[0].top = 16;`);
+  assert.equal(run(`navigationSection(navSections, '#course-selection', 160)`), '#credit-summary');
+});
+
 test('undecided major retains credit calculations while listing only general education', () => {
   const { run, element } = app();
   run(`const computer = catalog.creditRules.find(r => r.year === 2026 && r.major === '컴퓨터공학전공');
