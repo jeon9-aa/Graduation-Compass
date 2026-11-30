@@ -172,7 +172,7 @@ test('department card moves to the mobile slot or the desktop side without dupli
     const { run, element } = app(mobile);
     let destination;
     for (const selector of ['.side', '#department-requirements-mobile']) {
-      element(selector).append = node => { destination = selector; assert.equal(node, element('#department-requirements')); };
+      element(selector).prepend = node => { destination = selector; assert.equal(node, element('#department-requirements')); };
     }
     run('positionDepartmentRequirements();');
     assert.equal(destination, mobile ? '#department-requirements-mobile' : '.side');

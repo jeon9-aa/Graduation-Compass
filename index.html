@@ -732,7 +732,7 @@
     function positionDepartmentRequirements() {
       const host = window.matchMedia('(max-width: 800px)').matches
         ? $('#department-requirements-mobile') : $('.side');
-      host.append($('#department-requirements'));
+      host.prepend($('#department-requirements'));
     }
 
     $('#department-requirements').addEventListener('change', event => {
