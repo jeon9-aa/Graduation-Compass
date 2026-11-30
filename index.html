@@ -256,6 +256,18 @@
     }[ch]));
 
     const demo = {
+      completedCourses: [
+        '프로그래밍기초1', '프로그래밍기초2', '객체지향프로그래밍', '데이터통신', '웹프로그래밍',
+        '이산수학', '인공지능입문', '오픈소스소프트웨어', '자료구조', '컴퓨터구조',
+        '컴퓨터네트워크', '정보보호론', '대학생활과진로설계', '컴퓨팅사고-자연기술', '프론티어리더십',
+        '사유와표현-자연기술', '생존수영과사회안전', '글로벌외국어-대학영어',
+        '전공탐색과진로설계-정보융합대학', '수리적사고와문제해결', '골프와동작분석',
+        '선형대수', '미적분학', '통계학', '생활법률', '통계학개론1'
+      ],
+      customCourses: [
+        { id: 'user-demo-statistics-1', name: '통계학개론1', credits: 3,
+          category: 'free', year: 2, semester: '1', area: '', competencies: [] }
+      ],
       categories: [
         { id: 'common', name: '전공공통', color: '#5281a1' },
         { id: 'required', name: '전공필수', color: '#245f55' },
@@ -484,11 +496,14 @@
       DATA.courses = (program?.courses || [])
         .map((c, idx) => ({ ...c, id: c.id || `course-${idx}` }))
         .concat(generalEducation.courses)
-        .concat(read(`${storageKey(p)}:custom`, []));
+        .concat(seed ? demo.customCourses.map((c) => ({ ...c })) : read(`${storageKey(p)}:custom`, []));
       DATA.areas = [...new Set(DATA.courses.map((c) => c.area).filter(Boolean))];
       DATA.competencies = [...new Set(DATA.courses.flatMap((c) => c.competencies || []))];
 
-      const saved = seed ? DATA.courses.slice(0, 3).map((c) => c.id) : read(storageKey(p), []);
+      const saved = seed
+        ? demo.completedCourses.map((name) => DATA.courses.find((c) => c.name === name)?.id).filter(Boolean)
+        : read(storageKey(p), []);
+      if (seed) save(`${storageKey(p)}:custom`, demo.customCourses);
       $('#goal').textContent = DATA.total ?? '미확인';
       $('#course-note').textContent = isMajorUndecided()
         ? `세부 전공 미선택 시 교양 과목만 표시해요. 목록에 없는 이수 과목은 ‘내 과목 추가’로 등록할 수 있어요. 추가한 전공 과목도 학점 계산에 반영되지만, 과목 목록에는 표시되지 않아요.${rule?.major ? ` 학점 계산은 ${rule.major} 기준이며, 세부 전공을 선택하면 해당 기준으로 바뀌어요.` : ' 전공을 포함한 학점 계산은 학부 기준으로 유지해요.'}`
@@ -527,7 +542,8 @@
     });
 
     $('#try-demo').addEventListener('click', () => {
-      const r = catalog.creditRules.find((item) => item.major === '컴퓨터공학전공');
+      const r = catalog.creditRules.find((item) =>
+        String(item.year) === '2025' && item.college === '정보융합대학' && item.major === '컴퓨터공학전공');
       if (!r) return;
       demoMode = true;
       const p = {
