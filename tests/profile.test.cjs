@@ -146,7 +146,7 @@ test('department card shows selectable course metadata and legend omits the visi
   const card = element('#department-requirements').innerHTML;
   assert.equal((card.match(/data-department-course=/g) || []).length, 4);
   assert.doesNotMatch(card, /<i>균형교양<\/i>/);
-  assert.match(card, /물리학과, 2026학번이 필수로 이수해야 졸업이 가능한 균형\s*교양 과목입니다/);
+  assert.match(card, /물리학과, 2026학번이 <strong>필수로 이수해야 졸업이 가능한<\/strong> 균형\s*교양 과목입니다/);
   assert.equal((card.match(/type="checkbox"/g) || []).length, 4);
   assert.doesNotMatch(card, /↗/);
   assert.match(card, /자연과학기술/);

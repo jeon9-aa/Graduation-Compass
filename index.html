@@ -709,7 +709,7 @@
           requirementCourseName(c.name) === requirementCourseName(name) && !['balance', 'essential'].includes(c.category)));
         const description = r.optional
           ? `${r.program}, ${profile.entry}학번이 선택할 수 있는 졸업 인증경로의 균형 교양 과목입니다.`
-          : `${r.program}, ${profile.entry}학번이 ${r.groups.some(group => group.length > 1) ? '아래 선택 조건에 따라 ' : ''}필수로 이수해야 졸업이 가능한 ${includesMajor ? '지정 기초과목' : '균형 교양 과목'}입니다.`;
+          : `${r.program}, ${profile.entry}학번이 ${r.groups.some(group => group.length > 1) ? '아래 선택 조건에 따라 ' : ''}<strong>필수로 이수해야 졸업이 가능한</strong> ${includesMajor ? '지정 기초과목' : '균형 교양 과목'}입니다.`;
         return `<details class="panel department-requirements" ${expanded ? 'open' : ''}><summary>학과 지정교양·인증 기초과목 · ${r.optional ? '선택 인증경로' : '이수 조건'}</summary>
           <p class="department-description">${esc(description)}</p>
           <div class="department-course-list">${r.groups.map(group => `<div class="department-choice-group">${group.map(name => {
