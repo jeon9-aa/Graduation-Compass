@@ -136,6 +136,9 @@ test('nested groups, filters, completion and saved expansion work together', () 
   run('renderGeneralCompletion(calculate(selected).courses);');
   let table = element('#general-completion').innerHTML;
   assert.equal((table.match(/class="completion-link"/g) || []).length, 24);
+  for (const area of ['인간문화', '사회역사', '자연과학기술']) {
+    assert.equal((table.match(new RegExp(`data-general-area="${area}"`, 'g')) || []).length, 6);
+  }
   assert.equal((table.match(/is-complete/g) || []).length, 1);
   assert.match(table, /필수교양 필수 · 주도적사고: 이수 1과목/);
   run(`selected.add(DATA.courses.find(c => c.name === '서양고전의이해').id);
@@ -176,6 +179,26 @@ test('nested groups, filters, completion and saved expansion work together', () 
       assert.equal(element('#grade-filter').value, 'all');
       assert.equal(element('#status-filter').value, 'all');
       assert.match(element('#courses').innerHTML, new RegExp(`data-group="${category}-competency-${index}" open`));
+      assert.equal(run('selected.size'), 0);
+    }
+  }
+  for (const area of ['인간문화', '사회역사', '자연과학기술']) {
+    for (const [index, competency] of data.competencies.entries()) {
+      const courses = data.courses.filter(c => c.category === 'balance' && c.competencies.includes(competency));
+      const expected = courses.find(c => c.area === area);
+      let focused = null;
+      let scrolled = null;
+      const group = element(`[data-group="balance-competency-${index}"]`);
+      group.querySelectorAll = () => courses.map(c => ({
+        dataset: { course: c.id },
+        focus() { focused = c.id; },
+        closest() { return { scrollIntoView(options) { scrolled = c.id; assert.equal(options.block, 'start'); } }; }
+      }));
+      group.querySelector = () => ({ focus() { focused = 'group'; } });
+      group.scrollIntoView = () => { scrolled = 'group'; };
+      run(`goToGeneralCompetency('balance', '${competency}', '${area}');`);
+      assert.equal(focused, expected?.id || 'group');
+      assert.equal(scrolled, expected?.id || 'group');
       assert.equal(run('selected.size'), 0);
     }
   }

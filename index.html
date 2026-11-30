@@ -766,7 +766,7 @@
           const matched = courses.filter((c) => c.category === row.category &&
             (!row.area || c.area === row.area) && c.competencies?.includes(competency));
           const description = `${row.label || '균형교양'} ${row.name} · ${competency}: ${matched.length ? `이수 ${matched.length}과목` : '미이수'}`;
-          return `<td class="completion-cell"><button type="button" class="completion-link" data-general-category="${row.category}" data-general-competency="${esc(competency)}" aria-label="${esc(description)} · 해당 역량 과목 보기" title="${esc(matched.length ? matched.map((c) => c.name).join(', ') : description)}"><span class="completion-check ${matched.length ? 'is-complete' : ''}" aria-hidden="true">${matched.length ? '✓' : ''}</span></button></td>`;
+          return `<td class="completion-cell"><button type="button" class="completion-link" data-general-category="${row.category}" data-general-competency="${esc(competency)}" data-general-area="${esc(row.area)}" aria-label="${esc(description)} · 해당 영역과 역량 과목 보기" title="${esc(matched.length ? matched.map((c) => c.name).join(', ') : description)}"><span class="completion-check ${matched.length ? 'is-complete' : ''}" aria-hidden="true">${matched.length ? '✓' : ''}</span></button></td>`;
         }).join('');
         return `<tr class="${row.category === 'essential' ? 'general-required' : ''}">
           ${row.label ? `<th scope="rowgroup" rowspan="${row.category === 'balance' ? 3 : 1}">${row.label}</th>` : ''}
@@ -774,7 +774,7 @@
       }).join('');
     }
 
-    function goToGeneralCompetency(category, competency) {
+    function goToGeneralCompetency(category, competency, area = '') {
       const index = generalEducation.competencies.indexOf(competency);
       if (!['essential', 'balance'].includes(category) || index < 0) return;
       $('#search').value = '';
@@ -783,10 +783,16 @@
       const key = `${category}-competency-${index}`;
       opened.add(category);
       opened.add(key);
+      closeSearchSuggestions();
       renderCourses(calculate(selected));
       const destination = $(`[data-group="${key}"]`);
-      destination?.querySelector('summary')?.focus({ preventScroll: true });
-      destination?.scrollIntoView({
+      const course = area ? DATA.courses.find(c => c.category === category &&
+        c.area === area && c.competencies?.includes(competency)) : null;
+      const input = course && destination
+        ? [...destination.querySelectorAll('[data-course]')].find(input => input.dataset.course === course.id)
+        : null;
+      (input || destination?.querySelector('summary'))?.focus({ preventScroll: true });
+      (input?.closest('.course-row') || destination)?.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         block: 'start'
       });
@@ -794,7 +800,7 @@
 
     $('#general-progress').addEventListener('click', (event) => {
       const button = event.target.closest('[data-general-category]');
-      if (button) goToGeneralCompetency(button.dataset.generalCategory, button.dataset.generalCompetency);
+      if (button) goToGeneralCompetency(button.dataset.generalCategory, button.dataset.generalCompetency, button.dataset.generalArea);
     });
 
     function render() {
