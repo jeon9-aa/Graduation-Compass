@@ -890,6 +890,16 @@
       $(`#${id}`).addEventListener('click', () => $('#dialog').close());
     }
 
+    $('#dialog').addEventListener('click', (event) => {
+      const dialog = event.currentTarget;
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        dialog.close();
+      }
+    });
+
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-source]')) return;
       if (['essential', 'balance'].includes(e.target.closest('[data-source]').dataset.source)) {
