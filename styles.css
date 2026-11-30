@@ -729,7 +729,8 @@ input[type="checkbox"] {
   flex-shrink: 0;
   align-self: center;
 }
-.general-check-card[open] .check-chevron { transform: rotate(180deg); }
+.general-check-card[open] .check-chevron,
+.general-matrix[open] > summary .check-chevron { transform: rotate(180deg); }
 
 .general-check-heading h3 { font-size: 16px; }
 .general-check-heading b { font-size: 14px; color: var(--accent); }
@@ -752,8 +753,8 @@ input[type="checkbox"] {
 .check-pending { background: #f8fafc; color: #475569; }
 .general-check-card .check-help { font-size: 12px; color: var(--muted); }
 .general-rule-note { margin: 16px 0; font-size: 14px; }
-.general-matrix > summary { cursor: pointer; padding: 12px 0; font-size: 14px; min-height: 48px; }
-.general-matrix { margin-bottom: 16px; }
+.general-matrix > summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; min-height: 48px; flex-wrap: nowrap; }
+.general-matrix { margin-bottom: 16px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
 
 @media (max-width: 800px) {
   .general-checklist { grid-template-columns: 1fr; gap: 6px; }
