@@ -811,7 +811,7 @@
             <details class="course-group" data-group="${cat.id}" style="--cat:${cat.color}" ${isOpen ? 'open' : ''}>
               <summary>
                 <span class="mark"></span>
-                <h3>${cat.name}</h3>
+                <h3>${cat.id === 'required' ? '전공공통·필수' : cat.name}</h3>
                 <button class="course-source" type="button" data-source="${cat.id}">학교 공식 자료 ↗</button>
                 <span class="category-credit">${categorySummary(cat, list, s.byCategory[cat.id] + (cat.id === 'required' ? s.byCategory.common : 0))}</span>
                 <svg class="check-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
