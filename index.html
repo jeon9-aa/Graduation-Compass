@@ -71,7 +71,7 @@
         </div>
 
         <div class="field" id="major-field" hidden>
-          <label for="major">세부 전공</label>
+          <label for="major">세부 전공 (선택사항)</label>
           <select id="major"></select>
         </div>
 
@@ -410,8 +410,8 @@
     $('#department').addEventListener('change', () => {
       const majors = DATA.colleges[$('#college').value]?.[$('#department').value] || [];
       $('#major-field').hidden = !majors.length;
-      $('#major').required = Boolean(majors.length);
-      setSelectOptions($('#major'), majors, '세부 전공을 선택하세요');
+      $('#major').required = false;
+      setSelectOptions($('#major'), majors, '미선택 · 아직 정하지 않았어요');
     });
 
     function getProfile() {
@@ -439,6 +439,10 @@
       return (credits['일반전공 선택'] ?? 0) + (credits['심화전공'] ?? 0);
     }
 
+    function isMajorUndecided() {
+      return !profile?.major && Boolean(DATA.colleges?.[profile?.college]?.[profile?.department]?.length);
+    }
+
     function start(p, seed = false) {
       p = normalizeProfile(p);
       migrateCourseStorage(p);
@@ -455,13 +459,15 @@
             r.college === p.college &&
             r.department === p.department &&
             !r.major
-        );
+        ) || (isMajorUndecided() ? catalog.creditRules.find(
+          (r) => String(r.year) === p.entry && r.college === p.college && r.department === p.department
+        ) : undefined);
 
       program = directory[`${p.department}::${p.major || p.department}`] || directory[p.major || p.department];
       unit = catalog.entries.find(
         (r) => r.college === p.college &&
           (r.department || r.college) === p.department &&
-          (r.majors.includes(p.major) || !r.majors.length)
+          (r.majors.includes(p.major) || !r.majors.length || isMajorUndecided())
       );
 
       DATA.total = rule?.credits['졸업 필요학점'] ?? null;
@@ -489,7 +495,9 @@
 
       const saved = seed ? DATA.courses.slice(0, 3).map((c) => c.id) : read(storageKey(p), []);
       $('#goal').textContent = DATA.total ?? '미확인';
-      $('#course-note').textContent = program
+      $('#course-note').textContent = isMajorUndecided()
+        ? `세부 전공 미선택 시 교양 과목만 표시해요. 목록에 없는 이수 과목은 ‘내 과목 추가’로 등록할 수 있어요. 추가한 전공 과목도 학점 계산에 반영되지만, 과목 목록에는 표시되지 않아요.${rule?.major ? ` 학점 계산은 ${rule.major} 기준이며, 세부 전공을 선택하면 해당 기준으로 바뀌어요.` : ' 전공을 포함한 학점 계산은 학부 기준으로 유지해요.'}`
+        : program
         ? '2026학년도 편성표에 없는 과목은 직접 추가할 수 있어요.'
         : '이 전공은 과목별 자료가 아직 등록되지 않았어요. 성적표에 있는 과목을 추가해 주세요.';
 
@@ -560,6 +568,7 @@
       const grade = $('#grade-filter').value;
       const status = $('#status-filter').value;
       return (DATA.courses || []).filter(c =>
+        (!isMajorUndecided() || ['essential', 'balance'].includes(c.category)) &&
         (!query || c.name.toLowerCase().includes(query)) &&
         (grade === 'all' || (c.years || [c.year]).some((year) => String(year) === grade)) &&
         (status === 'all' || (status === 'done' ? selected.has(c.id) : !selected.has(c.id)))
@@ -957,6 +966,7 @@
 
       openDialog(`
         <h2>내 과목 추가</h2>
+        ${isMajorUndecided() ? '<p class="muted">세부 전공을 선택하지 않아도 이수한 과목을 추가할 수 있어요. 전공 과목도 선택한 이수 구분에 따라 학점 계산에 반영돼요. 현재 과목 목록에는 필수교양·균형교양만 표시돼요.</p>' : ''}
         <form id="new-course">
           <label>과목명<input name="title" maxlength="80" required></label>
           <label>학점<input name="credits" type="number" min="0.5" step="0.5" required></label>

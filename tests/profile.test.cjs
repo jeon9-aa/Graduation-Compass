@@ -51,6 +51,35 @@ test('computer engineering elective target includes advanced credits for each en
   assert.equal(run('electiveTarget(null)'), null);
 });
 
+test('undecided major retains credit calculations while listing only general education', () => {
+  const { run, element } = app();
+  run(`const computer = catalog.creditRules.find(r => r.year === 2026 && r.major === '컴퓨터공학전공');
+    start({ ...computer, entry: '2026', major: '' });`);
+  assert.equal(run('profile.major'), '');
+  assert.equal(run('DATA.total'), 132);
+  assert.equal(run('electiveTarget(rule.credits)'), 53);
+  assert.match(element('#course-note').textContent, /컴퓨터공학전공 기준/);
+  run(`DATA.courses.push({ id: 'user-major', name: '직접 추가한 전공', credits: 3, category: 'elective' });
+    selected.add('user-major'); render();`);
+  assert.equal(run('calculate(selected).byCategory.elective'), 3);
+  assert.equal(run('calculate(selected).total'), 3);
+  assert.equal(run('matchingCourses().length > 0'), true);
+  assert.equal(run('matchingCourses().every(c => ["essential", "balance"].includes(c.category))'), true);
+  assert.doesNotMatch(element('#courses').innerHTML, /직접 추가한 전공/);
+  run(`start({ ...computer, entry: '2026' });`);
+  assert.equal(run('matchingCourses().some(c => c.category === "elective")'), true);
+});
+
+test('undecided departments use their own rule when available and all retain a credit target', () => {
+  const { run } = app();
+  assert.equal(run(`catalog.entries.filter(e => e.majors.length).every(e => {
+    start({ entry: '2026', college: e.college, department: e.department, major: '' });
+    const departmentRule = catalog.creditRules.find(r => r.year === 2026 && r.college === e.college && r.department === e.department && !r.major);
+    return DATA.total > 0 && (!departmentRule || rule === departmentRule)
+      && matchingCourses().every(c => ['essential', 'balance'].includes(c.category));
+  })`), true);
+});
+
 test('all catalog programs load the correct department, credits and every course category', () => {
   const { run } = app();
   const results = JSON.parse(run(`JSON.stringify(catalog.entries.flatMap(entry =>
