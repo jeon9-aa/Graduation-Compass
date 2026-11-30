@@ -922,7 +922,16 @@
 
     $('.mobile-nav').addEventListener('click', (event) => {
       const link = event.target.closest('a');
-      if (link) setActiveNavigation(link.getAttribute('href'));
+      if (!link) return;
+      const href = link.getAttribute('href');
+      const destination = $(href);
+      if (!destination) return;
+      event.preventDefault();
+      setActiveNavigation(href);
+      destination.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start'
+      });
     });
 
     $('#back-to-top').addEventListener('click', () => {
