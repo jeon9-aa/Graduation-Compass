@@ -1604,6 +1604,16 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 .completed-item button:hover { color: #b91c1c; background: #fef2f2; }
 .general-table .general-required { background: #fff; }
 .general-rule-note { color: var(--muted); }
+@media (min-width: 801px) {
+  #course-selection > .section-heading > div {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .course-add-row { align-items: flex-end; }
+  .course-add-row #course-note { padding-top: 0; margin-bottom: 6px; }
+}
 @media (max-width: 800px) {
   .setup-guide { display: none; }
   .setup { gap: 24px; }
