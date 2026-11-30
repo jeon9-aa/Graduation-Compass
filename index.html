@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#245f55">
+  <meta name="theme-color" content="#2563eb">
   <title>부경 졸업나침반</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="icon" href="/GraduationCompassFavicon.png" type="image/png">
@@ -27,22 +27,16 @@
   <main id="setup" class="setup">
     <section class="intro">
       <div class="intro-heading">
-      <div class="eyebrow">● 나에게 맞는 졸업의 방향</div>
-      <h1>막막했던 졸업요건,<br> 이제 <em>한눈에.</em></h1>
+      <div class="eyebrow">부경대학교 학생을 위한 이수 관리</div>
+      <h1>졸업까지 남은 학점,<br><em>한눈에 확인하세요.</em></h1>
       </div>
       <p>입학 연도와 전공을 선택하면<br>나에게 적용되는 졸업요건을 확인할 수 있어요.</p>
 
-      <div class="art" aria-hidden="true">
-        <div class="compass"><span>N</span></div>
-        <div class="float">✓ 하나씩 채워가는<small>나의 졸업 체크리스트</small></div>
-        <div class="float second">↗ 졸업을 향해, 한 걸음</div>
-      </div>
-
-      <div class="steps">
-        <span>01 내 조건 선택</span>
-        <span>02 들은 과목 체크</span>
-        <span>03 이수 현황 확인</span>
-      </div>
+      <ol class="setup-guide">
+        <li><span>01</span><div><strong>내 교육과정 선택</strong><p>입학 연도와 학과를 선택해 주세요.</p></div></li>
+        <li><span>02</span><div><strong>이수한 과목 체크</strong><p>본인이 이수한 과목을 체크해 주세요.</p></div></li>
+        <li><span>03</span><div><strong>남은 졸업요건 확인</strong><p>필요한 학점과 교양 역량을 확인하세요.</p></div></li>
+      </ol>
     </section>
 
     <div class="setup-card">
@@ -50,7 +44,7 @@
     <section class="card">
       <div class="eyebrow">시작하기</div>
       <h2>나의 교육과정 찾기</h2>
-      <p class="muted">내 정보를 선택하고 졸업까지의 경로를 살펴보세요.</p>
+      <p class="muted">학적 정보를 선택하면 이수 현황을 확인할 수 있어요.</p>
 
       <form id="profile-form">
         <div class="field">
@@ -71,12 +65,12 @@
         </div>
 
         <div class="field" id="major-field" hidden>
-          <label for="major">세부 전공 (선택사항)</label>
+          <label for="major">세부 전공</label>
           <select id="major"></select>
         </div>
 
-        <button type="submit" class="primary wide">내 교육과정 보기 →</button>
-        <button type="button" id="try-demo" class="demo-link">예시 이수 내역으로 먼저 둘러보기 ↗</button>
+        <button type="submit" class="primary wide">내 교육과정 보기</button>
+        <button type="button" id="try-demo" class="demo-link">예시로 둘러보기</button>
         <p class="save-note">선택한 과목은 이 브라우저에 자동 저장돼요.</p>
       </form>
     </section>
@@ -262,13 +256,13 @@
 
     const demo = {
       categories: [
-        { id: 'common', name: '전공공통', color: '#5281a1' },
-        { id: 'required', name: '전공필수', color: '#245f55' },
-        { id: 'elective', name: '전공선택', color: '#78a88a' },
-        { id: 'essential', name: '필수교양', color: '#d6a550' },
-        { id: 'balance', name: '균형교양', color: '#a18ab6' },
-        { id: 'teaching', name: '교직필수', color: '#b17e62' },
-        { id: 'free', name: '자유선택', color: '#91a3b3' }
+        { id: 'common', name: '전공공통', color: '#4f6f96' },
+        { id: 'required', name: '전공필수', color: '#2563eb' },
+        { id: 'elective', name: '전공선택', color: '#0e7490' },
+        { id: 'essential', name: '필수교양', color: '#b45309' },
+        { id: 'balance', name: '균형교양', color: '#7c3aed' },
+        { id: 'teaching', name: '교직필수', color: '#be185d' },
+        { id: 'free', name: '자유선택', color: '#64748b' }
       ]
     };
 
@@ -819,7 +813,7 @@
         if (end > cursor) segments.push(`${c.color} ${cursor}% ${end}%`);
         cursor = end;
       }
-      if (cursor < 100) segments.push(`#e9ece5 ${cursor}% 100%`);
+      if (cursor < 100) segments.push(`#e2e8f0 ${cursor}% 100%`);
 
       $('#donut').style.background = `conic-gradient(${segments.join(', ')})`;
       $('#donut').setAttribute('aria-label', `${DATA.total ?? '—'}학점 중 ${s.total}학점 이수, ${s.remaining}학점 남음`);
@@ -836,7 +830,7 @@
             return `<div><i style="background:${color}"></i>${label}<b aria-label="${label} 이수 ${earned}학점 / 필요 ${target}학점"><strong class="legend-earned">${earned}</strong><span class="legend-target"> / ${target}</span></b></div>`;
           })
           .join('') +
-        `<div><i style="background:#e2e7dc"></i>남은 학점<b>${DATA.total ? s.remaining : '—'}</b></div>`;
+        `<div><i style="background:#e2e8f0"></i>남은 학점<b>${DATA.total ? s.remaining : '—'}</b></div>`;
 
       renderCourses(s);
 
