@@ -1581,7 +1581,6 @@ input:not([type="checkbox"]):hover, select:not(:disabled):hover { border-color: 
 .course-meta { font-size: 12px; }
 .course-meta i { background: #f1f5f9; }
 .course-row:has(:checked) { box-shadow: inset 3px 0 var(--accent); }
-.course-group h3 { color: var(--ink); }
 .course-row { min-height: 68px; }
 input[type="checkbox"] { width: 20px; height: 20px; }
 .metrics b, .legend b, .credit { font-variant-numeric: tabular-nums; }
