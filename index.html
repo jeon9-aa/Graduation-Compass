@@ -170,6 +170,7 @@
       </div>
     </section>
 
+    <div id="department-requirements-mobile"></div>
     <div class="workspace">
       <section id="course-selection" tabindex="-1">
         <div class="section-heading">
@@ -204,7 +205,6 @@
         <div class="course-add-row">
           <button id="add-course" class="outline" type="button">내 과목 추가</button>
           <p class="muted" id="course-note"></p>
-          <div id="department-requirements"></div>
         </div>
         <div id="courses"></div>
         <p class="empty" id="no-results" hidden>조건에 맞는 과목이 없어요. 검색어나 필터를 바꿔 보세요.</p>
@@ -218,6 +218,7 @@
           </div>
           <div id="completed"></div>
         </section>
+        <div id="department-requirements"></div>
       </aside>
     </div>
 
@@ -270,7 +271,7 @@
           category: 'free', year: 2, semester: '1', area: '', competencies: [] }
       ],
       categories: [
-        { id: 'common', name: '전공공통', color: '#5281a1' },
+        { id: 'common', name: '전공공통', color: '#245f55' },
         { id: 'required', name: '전공필수', color: '#245f55' },
         { id: 'elective', name: '전공선택', color: '#78a88a' },
         { id: 'essential', name: '필수교양', color: '#d6a550' },
@@ -512,7 +513,6 @@
         ? '2026학년도 편성표에 없는 과목과 타 전공 과목은 직접 추가할 수 있어요.'
         : '이 전공은 과목별 자료가 아직 등록되지 않았어요. 성적표에 있는 과목을 추가해 주세요.';
 
-      renderDepartmentRequirements();
       selected = new Set(
         Array.isArray(saved) ? saved.filter((id) => DATA.courses.some((c) => c.id === id)) : []
       );
@@ -616,7 +616,7 @@
       $('#search').value = '';
       $('#grade-filter').value = 'all';
       $('#status-filter').value = 'all';
-      opened.add(course.category);
+      opened.add(course.category === 'common' ? 'required' : course.category);
       if (['essential', 'balance'].includes(course.category)) {
         const index = generalEducation.competencies.findIndex(name => course.competencies?.includes(name));
         opened.add(`${course.category}-competency-${index < 0 ? 'other' : index}`);
@@ -703,17 +703,49 @@
 
     function renderDepartmentRequirements() {
       const rules = departmentRequirements();
+      const expanded = $('#department-requirements').querySelector?.('details')?.open ?? true;
       $('#department-requirements').innerHTML = rules.map(r => {
-        const missing = r.groups.flat().filter(name => !DATA.courses.some(c =>
-          requirementCourseName(c.name) === requirementCourseName(name)));
-        return `<details class="department-requirements"><summary>학과 지정교양·인증 기초과목 · ${r.optional ? '선택 인증경로' : '이수 조건 확인'}</summary>
-          <p>${esc(r.groups.map(g => g.join(' 또는 ')).join(' / '))}</p>
-          <p>${esc(r.note)}</p>
-          ${missing.length ? `<p>현재 목록에서 동일 명칭을 찾지 못한 과목: ${esc(missing.join(', '))}. 과목명·학수번호를 확인해 주세요.</p>` : ''}
-          <p class="muted">일반 신입생의 주전공 기준입니다. 편입·전과·부·복수전공 및 대체 인정은 별도 확인이 필요해요.</p>
-          <a href="${esc(r.source)}" target="_blank" rel="noopener">공식 근거 ↗</a> <span class="muted">${esc(r.sourceLocation)}</span>
+        const includesMajor = r.groups.flat().some(name => DATA.courses.some(c =>
+          requirementCourseName(c.name) === requirementCourseName(name) && !['balance', 'essential'].includes(c.category)));
+        const description = r.optional
+          ? `${r.program}, ${profile.entry}학번이 선택할 수 있는 졸업 인증경로의 균형 교양 과목입니다.`
+          : `${r.program}, ${profile.entry}학번이 ${r.groups.some(group => group.length > 1) ? '아래 선택 조건에 따라 ' : ''}필수로 이수해야 졸업이 가능한 ${includesMajor ? '지정 기초과목' : '균형 교양 과목'}입니다.`;
+        return `<details class="panel department-requirements" ${expanded ? 'open' : ''}><summary>학과 지정교양·인증 기초과목 · ${r.optional ? '선택 인증경로' : '이수 조건'}</summary>
+          <p class="department-description">${esc(description)}</p>
+          <div class="department-course-list">${r.groups.map(group => `<div class="department-choice-group">${group.map(name => {
+            const exact = DATA.courses.find(c => requirementCourseName(c.name) === requirementCourseName(name));
+            const course = exact || (name === '공학화학(Ⅰ)' ? DATA.courses.find(c => c.name === '공학화학') : null);
+            const category = DATA.categories.find(c => c.id === course?.category)?.name;
+            const tags = [course?.category === 'balance' ? '' : category, course?.area, ...(course?.competencies || []),
+              group.length > 1 ? '택1' : '', r.optional ? '선택 인증경로' : '',
+              !exact ? '과목 확인 필요' : ''].filter(Boolean);
+            return `<label class="department-course">
+              <input type="checkbox" ${course ? `data-department-course="${esc(course.id)}" ${selected.has(course.id) ? 'checked' : ''}` : 'disabled'} aria-label="${esc(name)} 이수">
+              <span class="course-info"><span class="course-name">${esc(name)}</span><span class="course-meta">${tags.map(tag => `<i>${esc(tag)}</i>`).join(' ')}</span></span>
+              <span class="credit">${course ? `${course.credits}학점` : '미등록'}</span>
+            </label>`;
+          }).join('')}</div>`).join('')}</div>
         </details>`;
       }).join('');
+    }
+
+    function positionDepartmentRequirements() {
+      const host = window.matchMedia('(max-width: 800px)').matches
+        ? $('#department-requirements-mobile') : $('.side');
+      host.append($('#department-requirements'));
+    }
+
+    $('#department-requirements').addEventListener('change', event => {
+      const id = event.target.dataset.departmentCourse;
+      if (!id) return;
+      toggleCourse(id);
+      $('#department-requirements').querySelector(`[data-department-course="${id}"]`)?.focus({ preventScroll: true });
+    });
+
+    function categorySummary(category, courses, earned) {
+      return Number.isFinite(category.target)
+        ? `${earned} / ${category.target}학점`
+        : `${courses.filter(c => selected.has(c.id)).reduce((sum, c) => sum + (Number.isFinite(c.credits) ? c.credits : 0), 0)} / ${courses.reduce((sum, c) => sum + (Number.isFinite(c.credits) ? c.credits : 0), 0)}학점`;
     }
 
     function renderCourses(s) {
@@ -725,13 +757,14 @@
       let totalMatched = 0;
 
       $('#courses').innerHTML = DATA.categories
+        .filter(cat => cat.id !== 'common')
         .map((cat) => {
-          const list = matches.filter(c => c.category === cat.id);
+          const list = matches.filter(c => c.category === cat.id || (cat.id === 'required' && c.category === 'common'));
           totalMatched += list.length;
           const isGeneral = ['essential', 'balance'].includes(cat.id);
           if (!list.length && !isGeneral) return '';
 
-          const isOpen = filtering || opened.has(cat.id);
+          const isOpen = filtering || opened.has(cat.id) || (cat.id === 'required' && opened.has('common'));
           const renderRows = (courses) => courses
             .map((c) => {
               const tags = [
@@ -740,9 +773,7 @@
                 c.semester ? `${c.semester}학기` : '',
                 c.choice
                   ? `<i>${esc(c.choiceLabel || '선택 묶음 · 둘 중 1과목')}</i>`
-                  : ['common', 'required', 'essential', 'teaching'].includes(cat.id)
-                    ? '<i>필수 지정</i>'
-                    : '',
+                  : '',
                 c.area ? `<i>${esc(c.area)}</i>` : '',
                 c.note ? `<i>${esc(c.note)}</i>` : '',
                 ...(c.competencies || []).map((a) => `<i>${esc(a)}</i>`)
@@ -782,7 +813,7 @@
                 <span class="mark"></span>
                 <h3>${cat.name}</h3>
                 <button class="course-source" type="button" data-source="${cat.id}">학교 공식 자료 ↗</button>
-                <span class="category-credit">${s.byCategory[cat.id]} / ${cat.target ?? '—'}학점</span>
+                <span class="category-credit">${categorySummary(cat, list, s.byCategory[cat.id] + (cat.id === 'required' ? s.byCategory.common : 0))}</span>
                 <svg class="check-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </summary>
               ${rowsHtml}
@@ -797,6 +828,7 @@
         .forEach((details) => {
           details.addEventListener('toggle', () => {
             if (!filtering) {
+              if (details.dataset.group === 'required') opened.delete('common');
               details.open ? opened.add(details.dataset.group) : opened.delete(details.dataset.group);
             }
           });
@@ -887,6 +919,7 @@
     function render() {
       const s = calculate(selected);
       const departmentProgress = departmentCourseProgress(s.courses);
+      renderDepartmentRequirements();
 
       $('#earned-title').textContent = `${s.total}학점`;
       $('#earned').textContent = s.total;
@@ -916,7 +949,7 @@
             const label = c.id === 'common' ? '전공공통·필수' : c.id === 'free' ? '자유선택 등' : c.name;
             const color = c.id === 'common' ? `linear-gradient(90deg, ${c.color} 50%, ${DATA.categories.find(item => item.id === 'required').color} 50%)` : c.color;
             const departmentLine = c.id === 'balance'
-              ? `<small class="legend-department" title="${esc(departmentProgress.note)}"><span>학과 지정 교양</span><span aria-label="학과 지정 교양 이수 ${departmentProgress.completed}학점 / 필요 ${departmentProgress.total ?? '확인 필요'}${departmentProgress.total === null ? '' : '학점'}">${departmentProgress.completed} / ${departmentProgress.total ?? '확인 필요'}${departmentProgress.total === null ? '' : '학점'}</span></small>`
+              ? `<small class="legend-department" title="${esc(departmentProgress.note)}"><span>학과 지정 교양</span><span aria-label="학과 지정 교양 이수 ${departmentProgress.completed}학점 / 필요 ${departmentProgress.total ?? '확인 필요'}${departmentProgress.total === null ? '' : '학점'}">${departmentProgress.completed} / ${departmentProgress.total ?? '확인 필요'}</span></small>`
               : '';
             return `<div${c.id === 'balance' ? ' class="legend-balance"' : ''}><i style="background:${color}"></i>${label}<b aria-label="${label} 이수 ${earned}학점 / 필요 ${target}학점"><strong class="legend-earned">${earned}</strong><span class="legend-target"> / ${target}</span></b>${departmentLine}</div>`;
           })
@@ -1075,7 +1108,8 @@
         .map(([url, label]) => `<p><a target="_blank" rel="noopener" href="${esc(url)}">${esc(label)} ↗</a></p>`)
         .join('');
 
-      openDialog(`<h2>졸업 기준과 공식 자료</h2><p>${creditsText}</p>${linksHtml}`);
+      const departmentSources = departmentRequirements().map(r => `<p><a href="${esc(r.source)}" target="_blank" rel="noopener">학과 지정 과목 공식 근거 ↗</a> · ${esc(r.sourceLocation)}</p>`).join('');
+      openDialog(`<h2>졸업 기준과 공식 자료</h2><p>${creditsText}</p>${linksHtml}${departmentSources}`);
     });
 
     $('#about').addEventListener('click', () => {
@@ -1167,6 +1201,8 @@
     });
 
     async function init() {
+      positionDepartmentRequirements();
+      window.matchMedia('(max-width: 800px)').addEventListener('change', positionDepartmentRequirements);
       let navigationFrame = null;
       const scheduleNavigation = () => {
         if (navigationFrame !== null) return;

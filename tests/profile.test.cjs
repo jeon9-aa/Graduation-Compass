@@ -7,7 +7,7 @@ function app(mobile = false) {
   const elements = new Map();
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
-      value: '', style: {}, innerHTML: '', addEventListener() {}, setAttribute() {},
+      value: '', style: {}, innerHTML: '', listeners: {}, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {},
       querySelectorAll() { return []; }
     });
     return elements.get(key);
@@ -138,4 +138,85 @@ test('education majors use advanced elective credits even when the general elect
     start({ ...r, entry: '2026' });`);
   assert.equal(run('electiveTarget(rule.credits)'), 48);
   assert.equal(run('DATA.courses.filter(c => c.category === "teaching").reduce((sum,c) => sum+c.credits,0)'), 28);
+});
+
+test('department card shows selectable course metadata and legend omits the visible credit unit', () => {
+  const { run, element } = app();
+  run(`start({ entry: '2026', college: '자연과학대학', department: '물리학과', major: '' });`);
+  const card = element('#department-requirements').innerHTML;
+  assert.equal((card.match(/data-department-course=/g) || []).length, 4);
+  assert.doesNotMatch(card, /<i>균형교양<\/i>/);
+  assert.match(card, /물리학과, 2026학번이 필수로 이수해야 졸업이 가능한 균형\s*교양 과목입니다/);
+  assert.equal((card.match(/type="checkbox"/g) || []).length, 4);
+  assert.doesNotMatch(card, /↗/);
+  assert.match(card, /자연과학기술/);
+  assert.doesNotMatch(card, /일반 신입생의 주전공 기준|공식 근거|<a /);
+  assert.match(element('#legend').innerHTML, />0 \/ 8<\/span>/);
+  run(`selected.add(DATA.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id); render();`);
+  assert.match(element('#legend').innerHTML, />1 \/ 8<\/span>/);
+  assert.doesNotMatch(element('#department-requirements').innerHTML, /이수 완료/);
+});
+
+test('category summary sums credits of contained courses when credit target is missing', () => {
+  const { run } = app();
+  run(`selected = new Set(['a']);`);
+  assert.equal(run(`categorySummary({target: null}, [{id: 'a', credits: 3}, {id: 'b', credits: 1}], 3)`), '3 / 4학점');
+  assert.equal(run(`categorySummary({target: null}, [{id: 'b', credits: 1}], 3)`), '0 / 1학점');
+  assert.equal(run(`categorySummary({target: null}, [], 0)`), '0 / 0학점');
+  assert.equal(run(`categorySummary({target: 12}, [{id: 'a', credits: 3}, {id: 'b', credits: 1}], 3)`), '3 / 12학점');
+  assert.equal(run(`categorySummary({target: 0}, [], 0)`), '0 / 0학점');
+});
+
+test('department card moves to the mobile slot or the desktop side without duplicating it', () => {
+  for (const mobile of [false, true]) {
+    const { run, element } = app(mobile);
+    let destination;
+    for (const selector of ['.side', '#department-requirements-mobile']) {
+      element(selector).append = node => { destination = selector; assert.equal(node, element('#department-requirements')); };
+    }
+    run('positionDepartmentRequirements();');
+    assert.equal(destination, mobile ? '#department-requirements-mobile' : '.side');
+  }
+});
+
+test('department checkboxes toggle the shared course record without navigating', () => {
+  const { run, element } = app();
+  run(`start({ entry: '2026', college: '자연과학대학', department: '물리학과', major: '' });`);
+  const id = run(`DATA.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id`);
+  const card = element('#department-requirements');
+  let focused = false;
+  card.querySelector = selector => selector === 'details' ? { open: true } : { focus() { focused = true; } };
+  assert.equal(card.listeners.click, undefined);
+  card.listeners.change({ target: { dataset: { departmentCourse: id } } });
+  assert.equal(run('calculate(selected).total'), 1);
+  assert.match(card.innerHTML, /checked/);
+  assert.match(element('#courses').innerHTML, new RegExp(`data-course="${id}" checked`));
+  assert.equal(focused, true);
+  card.listeners.change({ target: { dataset: { departmentCourse: id } } });
+  assert.equal(run('calculate(selected).total'), 0);
+  assert.doesNotMatch(card.innerHTML, /checked/);
+});
+
+test('common courses appear once in the required list and share its earned credits and search navigation', () => {
+  const { run, element } = app();
+  run(`const mixed = Object.values(directory).find(p => p.courses.some(c => c.category === 'common') && p.courses.some(c => c.category === 'required'));
+    const mixedRule = catalog.creditRules.find(r => r.year === 2026 && r.department === mixed.department && r.major === mixed.major);
+    start({ ...mixedRule, entry: '2026' });
+    const commonCourse = DATA.courses.find(c => c.category === 'common');
+    const requiredCourse = DATA.courses.find(c => c.category === 'required');
+    selected = new Set([commonCourse.id, requiredCourse.id]); render();`);
+  const markup = element('#courses').innerHTML;
+  assert.doesNotMatch(markup, /data-group="common"/);
+  const required = markup.match(/<details class="course-group" data-group="required"[\s\S]*?<\/details>/)[0];
+  const ids = JSON.parse(run(`JSON.stringify(DATA.courses.filter(c => ['common', 'required'].includes(c.category)).map(c => c.id))`));
+  for (const id of ids) {
+    assert.ok(required.includes(`data-course="${id}"`));
+    assert.equal(markup.split(`data-course="${id}"`).length - 1, 1);
+  }
+  const earned = run('commonCourse.credits + requiredCourse.credits');
+  assert.equal(run('calculate(selected).total'), earned);
+  assert.ok(required.includes(`class="category-credit">${earned} / `));
+  run(`opened.clear(); goToSearchCourse(commonCourse.id);`);
+  assert.equal(run(`opened.has('required')`), true);
+  assert.match(element('#courses').innerHTML, /data-group="required"[^>]* open/);
 });
