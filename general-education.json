@@ -4479,5 +4479,509 @@
       ],
       "sourcePage": 19
     }
+  ],
+  "departmentRequirements": [
+    {
+      "program": "응용수학과",
+      "college": "자연과학대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "미적분학(Ⅰ)"
+        ],
+        [
+          "미적분학(Ⅱ)"
+        ],
+        [
+          "선형대수"
+        ],
+        [
+          "통계학"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 24행 J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "물리학과",
+      "college": "자연과학대학",
+      "fromYear": 2024,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "일반물리학(Ⅱ)"
+        ],
+        [
+          "일반물리학실험(Ⅰ)"
+        ],
+        [
+          "일반물리학실험(Ⅱ)"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 25행 J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "화학과",
+      "college": "자연과학대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "일반화학(Ⅰ)"
+        ],
+        [
+          "일반화학(Ⅱ)"
+        ],
+        [
+          "일반화학실험(Ⅰ)"
+        ],
+        [
+          "일반화학실험(Ⅱ)"
+        ],
+        [
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "일반물리학실험(Ⅰ)"
+        ]
+      ],
+      "note": "6과목 모두 이수.",
+      "sourceLocation": "현황표 27행 J / 화학과 신입생 공지",
+      "source": "https://icms.pknu.ac.kr/chem/2160?action=view&no=9982040"
+    },
+    {
+      "program": "미생물학과",
+      "college": "자연과학대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "생물학(Ⅰ)"
+        ],
+        [
+          "생물학(Ⅱ)"
+        ],
+        [
+          "생물학실험(Ⅰ)"
+        ],
+        [
+          "생물학실험(Ⅱ)"
+        ],
+        [
+          "미생물과화학"
+        ]
+      ],
+      "note": "5과목 모두 이수.",
+      "sourceLocation": "현황표 29행 J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "간호학과",
+      "college": "자연과학대학",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "optional": false,
+      "groups": [
+        [
+          "사회봉사(Ⅰ)",
+          "사회봉사(Ⅱ)"
+        ]
+      ],
+      "note": "사회봉사 교과목 1학점 이상. 자료에서 확인된 2026학번에 표시합니다.",
+      "sourceLocation": "현황표 30행 K / 간호학과 2026 졸업요건 2절",
+      "source": "https://icms.pknu.ac.kr/nursing/429"
+    },
+    {
+      "program": "경영학전공",
+      "college": "경영대학",
+      "fromYear": 2026,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "경영통계"
+        ],
+        [
+          "경영수학"
+        ],
+        [
+          "경영의이해"
+        ],
+        [
+          "경제학개론"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 32행 F·G·J / 경영학부 졸업요건",
+      "source": "https://dba.pknu.ac.kr/dba/8017"
+    },
+    {
+      "program": "회계·재무학전공",
+      "college": "경영대학",
+      "fromYear": 2026,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "경영통계"
+        ],
+        [
+          "경영수학"
+        ],
+        [
+          "경영의이해"
+        ],
+        [
+          "경제학개론"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 33행 F·G·J / 경영학부 졸업요건",
+      "source": "https://dba.pknu.ac.kr/dba/8017"
+    },
+    {
+      "program": "관광경영학전공",
+      "college": "경영대학",
+      "fromYear": 2026,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "경영통계"
+        ],
+        [
+          "경영수학"
+        ],
+        [
+          "경영의이해"
+        ],
+        [
+          "경제학개론"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 34행 F·G·J / 경영학부 졸업요건",
+      "source": "https://dba.pknu.ac.kr/dba/8017"
+    },
+    {
+      "program": "전기공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "공학물리(Ⅰ)"
+        ],
+        [
+          "공학물리(Ⅱ)"
+        ],
+        [
+          "수리적사고와문제해결"
+        ]
+      ],
+      "note": "3과목 모두 이수.",
+      "sourceLocation": "현황표 38행 J",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "제어계측공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "공학물리(Ⅰ)"
+        ],
+        [
+          "공학물리(Ⅱ)"
+        ],
+        [
+          "수리적사고와문제해결"
+        ]
+      ],
+      "note": "3과목 모두 이수. 일반물리학Ⅰ·Ⅱ와 미분적분학의 대체 인정 문구가 있으므로 대체 이수 시 학과 확인이 필요합니다.",
+      "sourceLocation": "현황표 40행 J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "디스플레이반도체공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "공학화학(Ⅰ)"
+        ],
+        [
+          "공학물리(Ⅰ)"
+        ],
+        [
+          "공학물리(Ⅱ)"
+        ],
+        [
+          "수리적사고와문제해결"
+        ]
+      ],
+      "note": "4과목 모두 이수. 자료의 공학화학(Ⅰ)과 편성표의 공학화학은 학수번호 대조가 필요합니다.",
+      "sourceLocation": "현황표 42행 J / 교육과정 안내서 p.17",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "기계공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "공학물리(Ⅰ)"
+        ],
+        [
+          "공학화학"
+        ],
+        [
+          "수리적사고와문제해결"
+        ],
+        [
+          "미적분학"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 44행 J",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "화학공학과",
+      "college": "공과대학",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "optional": false,
+      "groups": [
+        [
+          "공학화학(Ⅰ)",
+          "일반화학(Ⅰ)"
+        ],
+        [
+          "공학물리(Ⅰ)",
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "미적분학"
+        ]
+      ],
+      "note": "화학군 택1 + 물리군 택1 + 미적분학. 2026학번 신입생 기준, 편입생 제외. 자료의 공학화학(Ⅰ)과 편성표의 공학화학은 학수번호 대조가 필요합니다.",
+      "sourceLocation": "현황표 49행 J의 ⑤ 및 2)",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "소방공학과",
+      "college": "공과대학",
+      "fromYear": 2026,
+      "toYear": 2026,
+      "optional": false,
+      "groups": [
+        [
+          "사회봉사(Ⅰ)",
+          "사회봉사(Ⅱ)"
+        ]
+      ],
+      "note": "사회봉사 교과목 의무 이수. Ⅰ·Ⅱ 및 학점 수는 원문에 특정되지 않아 각 과목을 확인 대상으로 표시합니다. 자료에서 확인된 2026학번에 표시합니다.",
+      "sourceLocation": "현황표 57행 K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "재료공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "일반물리Ⅰ"
+        ],
+        [
+          "일반화학Ⅰ"
+        ],
+        [
+          "일반물리학실험Ⅰ"
+        ],
+        [
+          "일반화학실험Ⅰ"
+        ],
+        [
+          "미적분학"
+        ]
+      ],
+      "note": "5과목 모두 이수. 자유전공 출신은 일반물리Ⅰ·일반화학Ⅰ·미적분학을 공학물리·공학화학·미적분학Ⅰ로 각각 대체 가능하며 별도 확인이 필요합니다.",
+      "sourceLocation": "현황표 60행 J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "신소재시스템공학전공",
+      "college": "공과대학",
+      "fromYear": 2026,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "일반물리학Ⅰ"
+        ],
+        [
+          "일반화학Ⅰ"
+        ],
+        [
+          "미적분학"
+        ]
+      ],
+      "note": "3과목 모두 이수. 신입생 기준, 편입생 제외.",
+      "sourceLocation": "현황표 62행 G·J·K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "건축공학과",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "수리적사고와문제해결"
+        ],
+        [
+          "공학물리(Ⅰ)"
+        ]
+      ],
+      "note": "2과목 모두 이수. 신입생 기준, 편입생 제외.",
+      "sourceLocation": "현황표 64행 J",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "생태공학전공",
+      "college": "공과대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "일반물리학Ⅰ"
+        ],
+        [
+          "일반화학Ⅰ"
+        ],
+        [
+          "생물학Ⅰ"
+        ],
+        [
+          "통계학"
+        ]
+      ],
+      "note": "4과목 모두 이수.",
+      "sourceLocation": "현황표 66행 F·J",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "해양생산학전공",
+      "college": "수산과학대학",
+      "fromYear": 2024,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "미분방정식"
+        ],
+        [
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "수산의이해"
+        ],
+        [
+          "해양의이해"
+        ]
+      ],
+      "note": "4과목 모두 이수. 신입생 기준, 편입생 제외.",
+      "sourceLocation": "현황표 74행 K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "해양경찰학전공",
+      "college": "수산과학대학",
+      "fromYear": 2024,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "미분방정식"
+        ],
+        [
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "수산의이해"
+        ],
+        [
+          "해양의이해"
+        ]
+      ],
+      "note": "4과목 모두 이수. 신입생 기준, 편입생 제외.",
+      "sourceLocation": "현황표 77행 K",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    },
+    {
+      "program": "해양수산경영학전공",
+      "college": "수산과학대학",
+      "fromYear": 2022,
+      "toYear": null,
+      "optional": false,
+      "groups": [
+        [
+          "경영의이해"
+        ],
+        [
+          "경영통계"
+        ]
+      ],
+      "note": "경영학부 개설 경영의이해(112708)·경영통계(100477) 이수. 2027년 8월 졸업부터 적용. 편입·부·복수전공 제외.",
+      "sourceLocation": "현황표 88행 / 전공 2026-04-06 공지",
+      "source": "https://dmfbe.pknu.ac.kr/mbe/5478?action=view&no=9986171"
+    },
+    {
+      "program": "환경대기과학전공",
+      "college": "환경·해양대학",
+      "fromYear": 2026,
+      "toYear": null,
+      "optional": true,
+      "groups": [
+        [
+          "일반물리학(Ⅰ)"
+        ],
+        [
+          "일반화학(Ⅰ)"
+        ],
+        [
+          "미적분학"
+        ],
+        [
+          "선형대수"
+        ]
+      ],
+      "note": "선택 인증경로: 이 4과목을 모두 이수하거나, 전공기사 또는 취업·해당 대학원 진학 경로 중 하나를 충족합니다.",
+      "sourceLocation": "현황표 102행 J",
+      "source": "https://www.pknu.ac.kr/main/163?action=view&cd=10003&no=726264"
+    }
   ]
 }
