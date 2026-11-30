@@ -1404,6 +1404,7 @@ dialog .primary {
   }
 
   .mobile-nav a {
+    position: relative;
     display: grid;
     place-items: center;
     min-height: 48px;
@@ -1412,6 +1413,18 @@ dialog .primary {
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
+  }
+
+  .mobile-nav a + a::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: 50%;
+    width: 1px;
+    height: 20px;
+    transform: translateY(-50%);
+    background: var(--line);
+    pointer-events: none;
   }
 
   .mobile-nav a:hover, .mobile-nav a:focus-visible {
