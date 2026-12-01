@@ -1079,7 +1079,7 @@ html { scroll-padding-bottom: 100px; }
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: max(8px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: min(880px, calc(100% - 32px));
   display: grid;
