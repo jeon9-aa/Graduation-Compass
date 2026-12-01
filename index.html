@@ -1077,7 +1077,7 @@
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-source]')) return;
       if (['essential', 'balance'].includes(e.target.closest('[data-source]').dataset.source)) {
-        openDialog(`<div id="#Requirements"><h2>교양 교육과정 기준</h2>
+        openDialog(`<div id="#Requirements"><h2>교양 졸업요건 기준</h2>
           <p>필수교양은 9학점이며, 컴퓨팅사고 · 사유와표현은 각각 계열별 1과목, 글로벌외국어는 6과목 중 1과목, 사회적기여는 3과목 중 1과목을 선택해서 이수해야해요.</p>
           <p>균형교양은 3개 영역별 각 1과목 이상 이수, 6개 역량별 각 1과목 이상 이수 기준이 있어요.</p></div>
           <div class="general-examples">
