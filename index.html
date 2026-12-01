@@ -135,7 +135,7 @@
           <h2>교양 이수표</h2>
         </div>
         <span class="general-progress-actions">
-          <button class="text-btn" type="button" data-source="balance">교양 이수 기준 ↗</button>
+          <button class="text-btn" type="button" data-source="balance">교양 졸업요건 ↗</button>
         </span>
       </div>
       <div class="general-progress-body">
@@ -229,6 +229,8 @@
       <a href="#general-progress">교양 이수표</a>
       <a href="#course-selection">과목 체크</a>
       <a href="#completed-courses">이수한 과목</a>
+      <button class="nav-help" id="nav-about" type="button" aria-haspopup="dialog" aria-controls="dialog">용어 설명</button>
+      <button class="nav-help" type="button" data-source="balance" aria-haspopup="dialog" aria-controls="dialog">교양 이수 기준</button>
       <button id="back-to-top" type="button" aria-label="맨 위로 이동" title="맨 위로 이동"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V8m-6 6 6-6 6 6"/></svg></button>
     </nav>
 
@@ -1113,7 +1115,7 @@
       openDialog(`<h2>졸업 기준과 공식 자료</h2><p>${creditsText}</p>${linksHtml}${departmentSources}`);
     });
 
-    $('#about').addEventListener('click', () => {
+    function openGlossary() {
       openDialog(`
         <div class="glossary">
         <h2>새내기들을 위한 용어 설명</h2>
@@ -1126,7 +1128,10 @@
         <p><strong>자유선택</strong>: 전공·교양의 필수 학점을 다 채우고도 남은 졸업 학점을 채우는 용. 전공/타전공/교양/ocu 등 자유롭게 이수 가능</p>
         </div>
       `);
-    });
+    }
+
+    $('#about').addEventListener('click', openGlossary);
+    $('#nav-about').addEventListener('click', openGlossary);
 
     $('#reset').addEventListener('click', () => {
       openDialog(`
