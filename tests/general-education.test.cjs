@@ -4,6 +4,49 @@ const vm = require('node:vm');
 const test = require('node:test');
 const data = JSON.parse(fs.readFileSync('general-education.json', 'utf8'));
 
+test('2025 catalog preserves historical classifications, separate offerings and shared course IDs', () => {
+  const legacy = JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'));
+  assert.equal(legacy.courses.length, 331);
+  assert.equal(new Set(legacy.courses.map(c => c.id)).size, 331);
+  assert.equal(legacy.courses.filter(c => c.category === 'essential').length, 15);
+  for (const c of legacy.courses) {
+    assert.ok(legacy.competencies.includes(c.competencies[0]));
+    const shared = data.courses.find(n => n.name === c.name && n.category === c.category);
+    if (shared) assert.equal(c.id, shared.id);
+  }
+  const oldPhysics = legacy.courses.find(c => c.name === '일반물리학실험(Ⅰ)');
+  assert.deepEqual(oldPhysics.competencies, ['협력적소통']);
+  assert.deepEqual(data.courses.find(c => c.id === oldPhysics.id).competencies, ['주도적사고']);
+  for (const name of ['사랑,결혼그리고부모됨', '부산,장소와건축', '정치참여,꿈을짓는부산청년', '수리적사고와문제해결', '공학화학(Ⅰ)']) {
+    assert.ok(legacy.courses.some(c => c.name === name), name);
+  }
+});
+
+test('historical matrix uses its own competencies and preserves hidden selections across catalogs', () => {
+  const legacy = JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'));
+  const elements = new Map();
+  const storage = new Map();
+  const element = s => {
+    if (!elements.has(s)) elements.set(s, { innerHTML: '', addEventListener() {}, querySelectorAll() { return []; } });
+    return elements.get(s);
+  };
+  const context = vm.createContext({ document: { querySelector: element, addEventListener() {} },
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) }, legacy, data, console });
+  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
+  const run = code => vm.runInContext(code, context);
+  run(`generalEducation = legacy; renderGeneralCompletion(legacy.courses);`);
+  assert.match(element('#general-competency-headings').innerHTML, /협력적소통/);
+  assert.doesNotMatch(element('#general-competency-headings').innerHTML, /소통형리더십/);
+  assert.equal(run('generalChecklist(legacy.courses).every(g => g.items.every(i => i.done))'), true);
+  run(`profile = {entry:'2025',college:'C',department:'D',major:''};
+    DATA.courses = [{id:'shared'}, {id:'new'}]; selected = new Set(['shared','new']); saveSelectedCourses();
+    DATA.courses = [{id:'shared'}, {id:'old'}]; selected = new Set(['old']); saveSelectedCourses();`);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(read(storageKey(profile), []).sort())')), ['new', 'old']);
+  run(`generalEducation = data; renderGeneralCompletion([]);`);
+  assert.match(element('#general-competency-headings').innerHTML, /소통형리더십/);
+});
+
 test('credit rules use the balance education key and preserve computer engineering targets', () => {
   const rules = JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')).catalog.creditRules;
   assert.ok(rules.length > 0);

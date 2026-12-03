@@ -5,19 +5,21 @@ const test = require('node:test');
 
 function app(mobile = false) {
   const elements = new Map();
+  const storage = new Map();
   const element = key => {
     if (!elements.has(key)) elements.set(key, {
       value: '', style: {}, innerHTML: '', listeners: {}, addEventListener(type, handler) { this.listeners[type] = handler; }, setAttribute() {},
-      querySelectorAll() { return []; }
+      querySelectorAll() { return []; }, showModal() { this.open = true; }, close() { this.open = false; }
     });
     return elements.get(key);
   };
   const context = vm.createContext({
     document: { querySelector: element, addEventListener() {} },
     window: { matchMedia() { return { matches: mobile }; }, scrollTo() {} },
-    localStorage: { length: 0, getItem() { return null; }, setItem() {} },
+    localStorage: { length: 0, getItem(k) { return storage.get(k) ?? null; }, setItem(k, v) { storage.set(k, v); } },
     fixture: JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')),
-    general: JSON.parse(fs.readFileSync('general-education.json', 'utf8'))
+    general: JSON.parse(fs.readFileSync('general-education.json', 'utf8')),
+    legacy: JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'))
   });
   const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
   const run = code => vm.runInContext(code, context);
@@ -31,6 +33,59 @@ function app(mobile = false) {
     }`);
   return { run, element };
 }
+
+test('completion years mix historical classifications in one matrix and persist per profile', () => {
+  const { run, element } = app();
+  run(`generalCatalogs = {'2026': general, '2025': legacy};
+    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    start({...computer, entry: String(computer.year)});
+    const physics = general.courses.find(c => c.name === '일반물리학실험(Ⅰ)');
+    const other = general.courses.find(c => c.name === '대학생활과진로설계');
+    setCompletionYear(physics.id, '2025'); setCompletionYear(other.id, '2026');`);
+  const target = run('DATA.total');
+  assert.equal(run(`calculate(selected).courses.find(c => c.id === physics.id).competencies[0]`), '협력적소통');
+  assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[3].done`), true);
+  assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[0].done`), false);
+  assert.equal(run('calculate(selected).total'), 2);
+  assert.match(element('#completed').innerHTML, /2025년 · 협력적소통/);
+  assert.match(element('#completed').innerHTML, /2026년 · 주도적사고/);
+  run('start(profile);');
+  assert.equal(run('courseCompletionYears[physics.id]'), '2025');
+  run(`setCompletionYear(physics.id, '2026');`);
+  assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[3].done`), false);
+  assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[0].done`), true);
+  assert.equal(run('calculate(selected).total'), 2);
+  run(`setCompletionYear(physics.id, '2024');`);
+  assert.equal(run('courseCompletionYears[physics.id]'), '2026');
+  assert.equal(run('DATA.total'), target);
+  run(`start({...profile, entry: profile.entry === '2023' ? '2026' : '2023'});`);
+  assert.equal(run('selected.size'), 0);
+  assert.equal(run('Object.keys(courseCompletionYears).length'), 0);
+});
+
+test('checking a catalog course asks for its completion year before adding credits', () => {
+  const { run, element } = app();
+  run(`generalCatalogs = {'2026': general, '2025': legacy};
+    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    start({...computer, entry: String(computer.year)});
+    const id = general.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id;
+    toggleCourse(id);`);
+  assert.equal(run('selected.size'), 0);
+  assert.equal(element('#dialog').open, true);
+  assert.match(element('#dialog-content').innerHTML, /2025년 · 협력적소통/);
+  assert.match(element('#dialog-content').innerHTML, /2026년 · 주도적사고/);
+  element('#dialog').close();
+  assert.equal(run('calculate(selected).total'), 0);
+  const button = { dataset: { completionYear: '2025' }, addEventListener(type, handler) { this.click = handler; } };
+  element('#dialog-content').querySelectorAll = () => [button];
+  run('toggleCourse(id);');
+  button.click();
+  assert.equal(element('#dialog').open, false);
+  assert.equal(run('calculate(selected).total'), 1);
+  assert.equal(run('courseCompletionYears[id]'), '2025');
+  run('toggleCourse(id);');
+  assert.equal(run('calculate(selected).total'), 0);
+});
 
 test('selected program displays major courses and respects viewport default', () => {
   for (const mobile of [false, true]) {
