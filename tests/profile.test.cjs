@@ -35,6 +35,32 @@ function app(mobile = false) {
   return { run, element };
 }
 
+test('computer and AI majors share electives without duplicates or changing their own requirements', () => {
+  for (const [major, sharedName] of [['컴퓨터공학전공', '자연어처리'], ['인공지능전공', '네트워크보안']]) {
+    const { run, element } = app();
+    run(`const own = directory[${JSON.stringify(major)}];
+      start({...own, entry: '2026'});
+      const shared = DATA.courses.find(c => c.name === ${JSON.stringify(sharedName)});`);
+    assert.equal(run('shared.category'), 'elective');
+    assert.equal(run('new Set(DATA.courses.map(c => c.id)).size === DATA.courses.length'), true);
+    assert.equal(run('DATA.courses.filter(c => c.name === "프로그래밍기초1").length'), 1);
+    assert.equal(run('own.courses.every(c => DATA.courses.some(actual => actual.id === c.id && actual.name === c.name && actual.category === c.category))'), true);
+    assert.equal(run('DATA.courses.filter(c => c.category === "required").length === own.courses.filter(c => c.category === "required").length'), true);
+    assert.equal(run('calculate(new Set([shared.id])).byCategory.elective'), run('shared.credits'));
+    assert.equal(run('calculate(new Set([shared.id])).total'), run('shared.credits'));
+    assert.match(element('#course-note').textContent, /전공선택 과목을 함께 이수/);
+    run('selected.add(shared.id); saveSelectedCourses(); start(profile);');
+    assert.equal(run('selected.has(shared.id)'), true);
+    assert.equal(run('own.courses.some(c => c.name === shared.name)'), false);
+  }
+});
+
+test('shared computer electives do not appear for other departments or an undecided major', () => {
+  const { run } = app();
+  assert.equal(run(`programCourses({department: '컴퓨터·인공지능공학부', major: ''}, undefined).length`), 0);
+  assert.equal(run(`programCourses({department: '다른학부', major: '컴퓨터공학전공'}, directory['컴퓨터공학전공']).length === directory['컴퓨터공학전공'].courses.length`), true);
+});
+
 test('selecting a historical year keeps the course in place while updating its tags and completion', () => {
   const { run, element } = app();
   element('#grade-filter').value = 'all';

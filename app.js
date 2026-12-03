@@ -287,6 +287,21 @@ function isMajorUndecided() {
   return !profile?.major && Boolean(DATA.colleges?.[profile?.college]?.[profile?.department]?.length);
 }
 
+function programCourses(p, ownProgram) {
+  const courses = [...(ownProgram?.courses || [])];
+  if (p.department !== '컴퓨터·인공지능공학부' ||
+      !['컴퓨터공학전공', '인공지능전공'].includes(p.major)) return courses;
+
+  const otherMajor = p.major === '컴퓨터공학전공' ? '인공지능전공' : '컴퓨터공학전공';
+  const otherProgram = directory[`${p.department}::${otherMajor}`] || directory[otherMajor];
+  for (const course of otherProgram?.courses || []) {
+    if (course.category !== 'elective' || courses.some(existing =>
+      existing.name === course.name || (course.code && existing.code === course.code))) continue;
+    courses.push({ ...course, id: `shared-${otherMajor}-${course.id}` });
+  }
+  return courses;
+}
+
 function start(p, seed = false) {
   p = normalizeProfile(p);
   migrateCourseStorage(p);
@@ -335,7 +350,7 @@ function start(p, seed = false) {
         }[c.id]] ?? null,
     method: '체크한 과목의 학점을 합산해요.'
   }));
-  DATA.courses = (program?.courses || [])
+  DATA.courses = programCourses(p, program)
     .map((c, idx) => ({ ...c, id: c.id || `course-${idx}` }))
     .concat(generalEducation.courses)
     .concat(seed ? demo.customCourses.map((c) => ({ ...c })) : read(`${storageKey(p)}:custom`, []));
