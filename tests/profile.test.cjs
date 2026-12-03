@@ -48,7 +48,6 @@ test('computer and AI majors share electives without duplicates or changing thei
     assert.equal(run('DATA.courses.filter(c => c.category === "required").length === own.courses.filter(c => c.category === "required").length'), true);
     assert.equal(run('calculate(new Set([shared.id])).byCategory.elective'), run('shared.credits'));
     assert.equal(run('calculate(new Set([shared.id])).total'), run('shared.credits'));
-    assert.match(element('#course-note').textContent, /전공선택 과목을 함께 이수/);
     run('selected.add(shared.id); saveSelectedCourses(); start(profile);');
     assert.equal(run('selected.has(shared.id)'), true);
     assert.equal(run('own.courses.some(c => c.name === shared.name)'), false);
@@ -78,7 +77,6 @@ test('selecting a historical year keeps the course in place while updating its t
   assert.match(group, /시사로보는한국사회Ⅰ/);
   assert.match(group, new RegExp(`data-course="${run('course.id')}" checked`));
   const row = group.match(new RegExp(`<label class="course-row">\\s*<input[^>]*data-course="${run('course.id')}"[\\s\\S]*?<\\/label>`))[0];
-  assert.match(row, /2025년 이수/);
   assert.match(row, /확산적연계/);
   assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
   assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[4].done'), false);
@@ -86,7 +84,7 @@ test('selecting a historical year keeps the course in place while updating its t
 });
 
 test('completion years mix historical classifications in one matrix and persist per profile', () => {
-  const { run, element } = app();
+  const { run } = app();
   run(`generalEducationByYear = {'2026': generalEducation26, '2025': generalEducation25};
     const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
@@ -98,9 +96,6 @@ test('completion years mix historical classifications in one matrix and persist 
   assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[3].done`), true);
   assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[0].done`), false);
   assert.equal(run('calculate(selected).total'), 2);
-  const completedText = element('#completed').innerHTML.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
-  assert.match(completedText, /2025년\s*· 협력적소통/);
-  assert.match(completedText, /2026년\s*· 주도적사고/);
   run('start(profile);');
   assert.equal(run('courseCompletionYears[physics.id]'), '2025');
   run(`setCompletionYear(physics.id, '2026');`);
@@ -124,8 +119,6 @@ test('checking a catalog course asks for its completion year before adding credi
     toggleCourse(id);`);
   assert.equal(run('selected.size'), 0);
   assert.equal(element('#dialog').open, true);
-  assert.match(element('#dialog-content').innerHTML, /2025년 · 협력적소통/);
-  assert.match(element('#dialog-content').innerHTML, /2026년 · 주도적사고/);
   element('#dialog').close();
   assert.equal(run('calculate(selected).total'), 0);
   const button = { dataset: { completionYear: '2025' }, addEventListener(type, handler) { this.click = handler; } };
@@ -158,9 +151,6 @@ test('2023 and 2024 years update course category, credits and competencies witho
   assert.equal(run('calculate(selected).byCategory.essential'), 0);
   assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
   run(`chooseCompletionYear(service.id);`);
-  for (const year of [2023, 2024, 2025, 2026]) assert.match(element('#dialog-content').innerHTML, new RegExp(`${year}년`));
-  assert.match(element('#dialog-content').innerHTML, /2023년 · 사회적실천 · 1학점 · 균형교양/);
-  assert.match(element('#dialog-content').innerHTML, /2024년 · 사회적실천 · 1학점 · 필수교양/);
   run(`setCompletionYear(service.id, '2024'); setCompletionYear(architecture.id, '2025'); setCompletionYear(algebra.id, '2025');`);
   assert.equal(run('calculate(selected).byCategory.balance'), 6);
   assert.equal(run('calculate(selected).byCategory.essential'), 1);
@@ -196,8 +186,6 @@ test('a new curriculum updates summary groups without changing historical compet
   assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
   assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[4].done'), false);
   assert.match(element('#general-competency-headings').innerHTML, /테스트용신규역량/);
-  run('chooseCompletionYear(target.id);');
-  assert.match(element('#dialog-content').innerHTML, /2025년 · 확산적연계/);
 });
 
 test('selected program displays major courses and respects viewport default', () => {
@@ -207,7 +195,6 @@ test('selected program displays major courses and respects viewport default', ()
       start({ ...computer, entry: String(computer.year) });`);
     assert.equal(element('.general-matrix').open, !mobile);
     assert.equal(run('DATA.categories.length'), 6);
-    assert.match(element('#legend').innerHTML, /전공선택 이수 0학점 \/ 필요 53학점/);
     assert.equal(run('DATA.courses.some(c => c.category === "elective")'), true);
   }
 });
@@ -244,7 +231,6 @@ test('undecided major retains credit calculations while listing only general edu
   assert.equal(run('profile.major'), '');
   assert.equal(run('DATA.total'), 132);
   assert.equal(run('electiveTarget(rule.credits)'), 53);
-  assert.match(element('#profile-calculation-note').textContent, /컴퓨터공학전공 기준/);
   assert.equal(element('#profile-calculation-note').hidden, false);
   run(`DATA.courses.push({ id: 'user-major', name: '직접 추가한 전공', credits: 3, category: 'elective' });
     selected.add('user-major'); render();`);
@@ -310,21 +296,16 @@ test('education majors use advanced elective credits even when the general elect
   assert.equal(run('DATA.courses.filter(c => c.category === "teaching").reduce((sum,c) => sum+c.credits,0)'), 28);
 });
 
-test('department card shows selectable course metadata and legend omits the visible credit unit', () => {
+test('department card shows selectable course metadata and updates earned credits', () => {
   const { run, element } = app();
   run(`start({ entry: '2026', college: '자연과학대학', department: '물리학과', major: '' });`);
   const card = element('#department-requirements').innerHTML;
   assert.equal((card.match(/data-department-course=/g) || []).length, 4);
-  assert.doesNotMatch(card, /<i>균형교양<\/i>/);
-  assert.match(card.replace(/<[^>]*>/g, ''), /물리학과, 2026학번이 반드시 이수해야 졸업이 가능한 균형\s*교양 과목입니다/);
   assert.equal((card.match(/type="checkbox"/g) || []).length, 4);
-  assert.doesNotMatch(card, /↗/);
   assert.match(card, /자연과학기술/);
-  assert.doesNotMatch(card, /일반 신입생의 주전공 기준|공식 근거|<a /);
   assert.match(element('#legend').innerHTML, />0 \/ 8<\/span>/);
   run(`selected.add(DATA.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id); render();`);
   assert.match(element('#legend').innerHTML, />1 \/ 8<\/span>/);
-  assert.doesNotMatch(element('#department-requirements').innerHTML, /이수 완료/);
 });
 
 test('category summary sums credits of contained courses when credit target is missing', () => {

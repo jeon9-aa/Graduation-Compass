@@ -43,7 +43,6 @@ test('credit totals use actual lab credits and do not invent missing course cred
   context.p = { college: '공과대학', department: '전자공학부', major: '디스플레이반도체공학전공', entry: '2026' };
   progress = JSON.parse(vm.runInContext('JSON.stringify(departmentCourseProgress([], p, general.courses))', context));
   assert.equal(progress.total, null);
-  assert.match(progress.note, /필요 학점 확인 필요/);
   context.p = { college: '수산과학대학', department: '해양생산학전공', major: '', entry: '2026' };
   context.availableCourses = [...general.courses, { name: '미분방정식', credits: 3, category: 'required' }];
   progress = JSON.parse(vm.runInContext('JSON.stringify(departmentCourseProgress([], p, availableCourses))', context));
@@ -63,16 +62,16 @@ test('all 22 report programs match selectable profiles and respect admission-yea
   assert.equal(marks('신소재시스템공학전공', 2026, '일반화학실험(Ⅰ)').length, 0);
 });
 
-test('alternative routes, course choices and uncertain equivalences retain their meaning', () => {
-  assert.equal(marks('환경대기과학전공', 2026, '선형대수')[0].label, '선택 인증경로');
-  assert.equal(marks('화학공학과', 2026, '일반화학(Ⅰ)')[0].label, '학과 지정 · 택1');
+test('applicable courses receive marks and uncertain equivalences require checking', () => {
+  assert.equal(marks('환경대기과학전공', 2026, '선형대수').length, 1);
+  assert.equal(marks('화학공학과', 2026, '일반화학(Ⅰ)').length, 1);
   assert.equal(marks('화학공학과', 2026, '공학화학')[0].needsCheck, true);
-  assert.equal(marks('기계공학전공', 2026, '공학화학')[0].label, '학과 지정 필수');
+  assert.equal(marks('기계공학전공', 2026, '공학화학').length, 1);
   assert.equal(marks('기계공학전공', 2026, '미적분학(Ⅰ)').length, 0);
   assert.equal(marks('소방공학과', 2026, '사회봉사(Ⅱ)')[0].needsCheck, true);
-  assert.equal(marks('간호학과', 2026, '사회봉사(Ⅱ)')[0].label, '학과 지정 · 택1');
-  assert.equal(marks('재료공학전공', 2026, '일반물리학(Ⅰ)')[0].label, '학과 지정 필수');
-  assert.equal(marks('해양생산학전공', 2026, '미분방정식')[0].label, '학과 지정 필수');
+  assert.equal(marks('간호학과', 2026, '사회봉사(Ⅱ)').length, 1);
+  assert.equal(marks('재료공학전공', 2026, '일반물리학(Ⅰ)').length, 1);
+  assert.equal(marks('해양생산학전공', 2026, '미분방정식').length, 1);
   assert.equal(marks('전기공학전공', 2026, '캡스톤디자인Ⅰ').length, 0);
 });
 

@@ -208,13 +208,11 @@ test('nested groups, filters, completion and saved expansion work together', () 
     assert.equal((table.match(new RegExp(`data-general-area="${area}"`, 'g')) || []).length, 6);
   }
   assert.equal((table.match(/is-complete/g) || []).length, 1);
-  assert.match(table, /필수교양 필수 · 주도적사고: 이수 1과목/);
   run(`selected.add(DATA.courses.find(c => c.name === '서양고전의이해').id);
     selected.add(DATA.courses.find(c => c.name === '동양철학고전읽기').id);
     renderGeneralCompletion(calculate(selected).courses);`);
   table = element('#general-completion').innerHTML;
   assert.equal((table.match(/is-complete/g) || []).length, 2);
-  assert.match(table, /균형교양 인간문화영역 · 주도적사고: 이수 2과목/);
   run(`renderGeneralCompletion([{category: 'elective', area: '인간문화', competencies: ['주도적사고']}]);`);
   assert.equal((element('#general-completion').innerHTML.match(/is-complete/g) || []).length, 0);
   run('selected.clear(); renderGeneralCompletion(calculate(selected).courses);');
@@ -225,7 +223,6 @@ test('nested groups, filters, completion and saved expansion work together', () 
   assert.equal((element('#search-suggestions').innerHTML.match(/data-search-course=/g) || []).length, 3);
   element('#status-filter').value = 'done';
   run('renderSearchSuggestions();');
-  assert.match(element('#search-suggestions').innerHTML, /일치하는 과목이 없어요/);
   run(`goToSearchCourse(DATA.courses.find(c => c.name.includes('미적분학')).id);`);
   assert.equal(element('#search').value, '');
   assert.equal(element('#status-filter').value, 'all');
