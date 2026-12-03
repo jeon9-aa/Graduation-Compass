@@ -964,8 +964,15 @@ document.addEventListener('click', (e) => {
       <p class="example-help">이미지를 누르면 새 탭에서 크게 볼 수 있어요.</p>`);
     return;
   }
+  const hasMajorGraduationPage = unit?.majors.length && graduationRequirements.entries.some(
+    (entry) => entry.college === unit.college && entry.department === unit.department &&
+      entry.graduationPageUrl && entry.graduationPageUrl !== unit.graduationPageUrl
+  );
+  const graduationPageName = hasMajorGraduationPage
+    ? unit.majors.join('·')
+    : unit?.department || unit?.college || '';
   const links = [
-    [unit?.graduationPageUrl, '학과 졸업안내 공식 홈페이지로 이동'],
+    [unit?.graduationPageUrl, `${graduationPageName} 졸업안내 공식 홈페이지로 이동`],
     ...(unit?.attachments || []).map((f) => [f.url, f.name]),
     [graduationRequirements.commonGraduationPageUrl, '학교 공통 졸업안내 공식 홈페이지로 이동']
   ];
