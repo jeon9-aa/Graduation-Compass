@@ -847,9 +847,11 @@ function render() {
 
   renderCourses(s);
 
+  const completedCategoryOrder = { common: 0, required: 0, elective: 1, essential: 2, balance: 3, teaching: 4, free: 5 };
   $('#completed-count').textContent = s.courses.length;
   $('#completed').innerHTML = s.courses.length
-    ? s.courses
+    ? [...s.courses]
+        .sort((a, b) => (completedCategoryOrder[a.category] ?? 6) - (completedCategoryOrder[b.category] ?? 6))
         .map((c) => {
           const category = DATA.categories.find((k) => k.id === c.category);
           return `
