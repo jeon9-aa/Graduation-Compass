@@ -851,12 +851,12 @@ function render() {
   $('#completed').innerHTML = s.courses.length
     ? s.courses
         .map((c) => {
-          const catName = DATA.categories.find((k) => k.id === c.category)?.name || '';
+          const category = DATA.categories.find((k) => k.id === c.category);
           return `
             <div class="completed-item">
               <div>
                 ${esc(c.name)}<br>
-                <small>${catName} · ${c.credits}학점${c.completionYear ? ` · ${c.completionYear}년 · ${esc(c.competencies.join(', '))}` : ''}</small>
+                <small><span class="completed-category" style="color:${esc(category?.color || '#64748b')}">${esc(category?.name || '')}</span> · ${c.credits}학점${c.completionYear ? ` · ${c.completionYear}년 · ${esc(c.competencies.join(', '))}` : ''}</small>
               </div>
               <button type="button" data-remove="${c.id}" aria-label="${esc(c.name)} 이수 취소">×</button>
             </div>

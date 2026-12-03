@@ -940,6 +940,10 @@ input[type="checkbox"] {
   color: #64748b;
 }
 
+.completed-category {
+  font-weight: 600;
+}
+
 .completed-item button {
   font-size: 20px;
   color: #64748b;
