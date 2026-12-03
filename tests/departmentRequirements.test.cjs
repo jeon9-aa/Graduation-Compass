@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const test = require('node:test');
-const general = JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8'));
+const general = JSON.parse(fs.readFileSync('data/generalEducation26.json', 'utf8'));
 const data = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8'));
 const context = vm.createContext({
   document: { querySelector() { return { addEventListener() {} }; }, addEventListener() {} }, general

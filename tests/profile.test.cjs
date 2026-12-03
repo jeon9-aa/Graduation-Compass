@@ -18,16 +18,16 @@ function app(mobile = false) {
     window: { matchMedia() { return { matches: mobile }; }, scrollTo() {} },
     localStorage: { length: 0, getItem(k) { return storage.get(k) ?? null; }, setItem(k, v) { storage.set(k, v); } },
     fixture: JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8')),
-    general: JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8')),
-    legacy: JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8')),
-    historical: Object.fromEntries([2023, 2024].map(year => [year, JSON.parse(fs.readFileSync(`data/generalEducation${year}.json`, 'utf8'))]))
+    generalEducation26: JSON.parse(fs.readFileSync('data/generalEducation26.json', 'utf8')),
+    generalEducation25: JSON.parse(fs.readFileSync('data/generalEducation25.json', 'utf8')),
+    historical: Object.fromEntries([2023, 2024].map(year => [year, JSON.parse(fs.readFileSync(`data/generalEducation${String(year).slice(-2)}.json`, 'utf8'))]))
   });
   const script = fs.readFileSync('app.js', 'utf8');
   const run = code => vm.runInContext(code, context);
   run(script.replace(/\binit\(\);\s*$/, ''));
-  run(`catalog = fixture.catalog; directory = fixture.directory; generalEducation = general;
+  run(`graduationRequirements = fixture.catalog; directory = fixture.directory; generalEducation = generalEducation26;
     DATA.colleges = {};
-    for (const r of catalog.entries) {
+    for (const r of graduationRequirements.entries) {
       const deps = DATA.colleges[r.college] ??= {};
       const majors = deps[r.department || r.college] ??= [];
       majors.push(...r.majors);
@@ -39,8 +39,8 @@ test('selecting a historical year keeps the course in place while updating its t
   const { run, element } = app();
   element('#grade-filter').value = 'all';
   element('#status-filter').value = 'all';
-  run(`generalCatalogs = {'2026': general, '2025': legacy};
-    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+  run(`generalEducationByYear = {'2026': generalEducation26, '2025': generalEducation25};
+    const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
     const course = DATA.courses.find(c => c.name === '시사로보는한국사회Ⅰ');
     opened.clear(); opened.add('balance'); opened.add('balance-competency-4');
@@ -61,11 +61,11 @@ test('selecting a historical year keeps the course in place while updating its t
 
 test('completion years mix historical classifications in one matrix and persist per profile', () => {
   const { run, element } = app();
-  run(`generalCatalogs = {'2026': general, '2025': legacy};
-    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+  run(`generalEducationByYear = {'2026': generalEducation26, '2025': generalEducation25};
+    const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
-    const physics = general.courses.find(c => c.name === '일반물리학실험(Ⅰ)');
-    const other = general.courses.find(c => c.name === '대학생활과진로설계');
+    const physics = generalEducation26.courses.find(c => c.name === '일반물리학실험(Ⅰ)');
+    const other = generalEducation26.courses.find(c => c.name === '대학생활과진로설계');
     setCompletionYear(physics.id, '2025'); setCompletionYear(other.id, '2026');`);
   const target = run('DATA.total');
   assert.equal(run(`calculate(selected).courses.find(c => c.id === physics.id).competencies[0]`), '협력적소통');
@@ -91,10 +91,10 @@ test('completion years mix historical classifications in one matrix and persist 
 
 test('checking a catalog course asks for its completion year before adding credits', () => {
   const { run, element } = app();
-  run(`generalCatalogs = {'2026': general, '2025': legacy};
-    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+  run(`generalEducationByYear = {'2026': generalEducation26, '2025': generalEducation25};
+    const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
-    const id = general.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id;
+    const id = generalEducation26.courses.find(c => c.name === '일반물리학실험(Ⅰ)').id;
     toggleCourse(id);`);
   assert.equal(run('selected.size'), 0);
   assert.equal(element('#dialog').open, true);
@@ -120,8 +120,8 @@ test('checking a catalog course asks for its completion year before adding credi
 
 test('2023 and 2024 years update course category, credits and competencies without duplicate records', () => {
   const { run, element } = app();
-  run(`generalCatalogs = {...historical, '2025': legacy, '2026': general};
-    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+  run(`generalEducationByYear = {...historical, '2025': generalEducation25, '2026': generalEducation26};
+    const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
     const service = DATA.courses.find(c => c.name === '사회봉사(Ⅰ)');
     const architecture = DATA.courses.find(c => c.name === '세상을만든건축이야기');
@@ -150,16 +150,16 @@ test('2023 and 2024 years update course category, credits and competencies witho
 
 test('a new curriculum updates summary groups without changing historical competency labels or completion', () => {
   const { run, element } = app();
-  run(`generalCatalogs = {'2025': legacy, '2026': general};
-    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+  run(`generalEducationByYear = {'2025': generalEducation25, '2026': generalEducation26};
+    const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
     start({...computer, entry: String(computer.year)});
     const target = DATA.courses.find(c => c.name === '시사로보는한국사회Ⅰ');
     setCompletionYear(target.id, '2025');
-    const future = JSON.parse(JSON.stringify(general));
-    future.year = 2027;
-    future.competencies[0] = '테스트용신규역량';
-    future.courses = future.courses.map(c => ({...c, competencies: c.id === target.id ? ['테스트용신규역량'] : c.competencies.map(name => name === general.competencies[0] ? '테스트용신규역량' : name)}));
-    generalCatalogs['2027'] = future;
+    const generalEducation27 = JSON.parse(JSON.stringify(generalEducation26));
+    generalEducation27.year = 2027;
+    generalEducation27.competencies[0] = '테스트용신규역량';
+    generalEducation27.courses = generalEducation27.courses.map(c => ({...c, competencies: c.id === target.id ? ['테스트용신규역량'] : c.competencies.map(name => name === generalEducation26.competencies[0] ? '테스트용신규역량' : name)}));
+    generalEducationByYear['2027'] = generalEducation27;
     start(profile);`);
   assert.equal(run('generalEducation.year'), 2027);
   assert.equal(run('courseCompletionYears[target.id]'), '2025');
@@ -177,7 +177,7 @@ test('a new curriculum updates summary groups without changing historical compet
 test('selected program displays major courses and respects viewport default', () => {
   for (const mobile of [false, true]) {
     const { run, element } = app(mobile);
-    run(`const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    run(`const computer = graduationRequirements.creditRules.find(r => r.major === '컴퓨터공학전공');
       start({ ...computer, entry: String(computer.year) });`);
     assert.equal(element('.general-matrix').open, !mobile);
     assert.equal(run('DATA.categories.length'), 6);
@@ -188,7 +188,7 @@ test('selected program displays major courses and respects viewport default', ()
 
 test('computer engineering elective target includes advanced credits for each entry year', () => {
   const { run } = app();
-  assert.equal(run(`catalog.creditRules.filter(r => r.major === '컴퓨터공학전공')
+  assert.equal(run(`graduationRequirements.creditRules.filter(r => r.major === '컴퓨터공학전공')
     .every(r => electiveTarget(r.credits) === 53)`), true);
   assert.equal(run('electiveTarget(null)'), null);
 });
@@ -213,7 +213,7 @@ test('bottom navigation follows scroll position and handles desktop columns', ()
 
 test('undecided major retains credit calculations while listing only general education', () => {
   const { run, element } = app();
-  run(`const computer = catalog.creditRules.find(r => r.year === 2026 && r.major === '컴퓨터공학전공');
+  run(`const computer = graduationRequirements.creditRules.find(r => r.year === 2026 && r.major === '컴퓨터공학전공');
     start({ ...computer, entry: '2026', major: '' });`);
   assert.equal(run('profile.major'), '');
   assert.equal(run('DATA.total'), 132);
@@ -232,9 +232,9 @@ test('undecided major retains credit calculations while listing only general edu
 
 test('undecided departments use their own rule when available and all retain a credit target', () => {
   const { run } = app();
-  assert.equal(run(`catalog.entries.filter(e => e.majors.length).every(e => {
+  assert.equal(run(`graduationRequirements.entries.filter(e => e.majors.length).every(e => {
     start({ entry: '2026', college: e.college, department: e.department, major: '' });
-    const departmentRule = catalog.creditRules.find(r => r.year === 2026 && r.college === e.college && r.department === e.department && !r.major);
+    const departmentRule = graduationRequirements.creditRules.find(r => r.year === 2026 && r.college === e.college && r.department === e.department && !r.major);
     return DATA.total > 0 && (!departmentRule || rule === departmentRule)
       && matchingCourses().every(c => ['essential', 'balance'].includes(c.category));
   })`), true);
@@ -242,7 +242,7 @@ test('undecided departments use their own rule when available and all retain a c
 
 test('all catalog programs load the correct department, credits and every course category', () => {
   const { run } = app();
-  const results = JSON.parse(run(`JSON.stringify(catalog.entries.flatMap(entry =>
+  const results = JSON.parse(run(`JSON.stringify(graduationRequirements.entries.flatMap(entry =>
     (entry.majors.length ? entry.majors : ['']).map(major => {
       start({ entry: '2026', college: entry.college, department: entry.department, major });
       return { department: entry.department, major, actualDepartment: program?.department,
@@ -263,7 +263,7 @@ test('all catalog programs load the correct department, credits and every course
 
 test('combined academic years are searchable in either year and counted once', () => {
   const { run, element } = app();
-  run(`const r = catalog.creditRules.find(r => r.year === 2026 && r.major === '국제학전공');
+  run(`const r = graduationRequirements.creditRules.find(r => r.year === 2026 && r.major === '국제학전공');
     start({ ...r, entry: '2026' });`);
   element('#search').value = '국제지역학세미나';
   for (const year of ['3', '4']) {
@@ -276,7 +276,7 @@ test('combined academic years are searchable in either year and counted once', (
 
 test('education majors use advanced elective credits even when the general elective column is a dash', () => {
   const { run } = app();
-  run(`const r = catalog.creditRules.find(r => r.year === 2026 && r.major === '기관공학전공');
+  run(`const r = graduationRequirements.creditRules.find(r => r.year === 2026 && r.major === '기관공학전공');
     start({ ...r, entry: '2026' });`);
   assert.equal(run('electiveTarget(rule.credits)'), 48);
   assert.equal(run('DATA.courses.filter(c => c.category === "teaching").reduce((sum,c) => sum+c.credits,0)'), 28);
@@ -342,7 +342,7 @@ test('department checkboxes toggle the shared course record without navigating',
 test('common courses appear once in the required list and share its earned credits and search navigation', () => {
   const { run, element } = app();
   run(`const mixed = Object.values(directory).find(p => p.courses.some(c => c.category === 'common') && p.courses.some(c => c.category === 'required'));
-    const mixedRule = catalog.creditRules.find(r => r.year === 2026 && r.department === mixed.department && r.major === mixed.major);
+    const mixedRule = graduationRequirements.creditRules.find(r => r.year === 2026 && r.department === mixed.department && r.major === mixed.major);
     start({ ...mixedRule, entry: '2026' });
     const commonCourse = DATA.courses.find(c => c.category === 'common');
     const requiredCourse = DATA.courses.find(c => c.category === 'required');

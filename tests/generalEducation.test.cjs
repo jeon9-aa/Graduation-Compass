@@ -2,23 +2,23 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const test = require('node:test');
-const data = JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8'));
+const data = JSON.parse(fs.readFileSync('data/generalEducation26.json', 'utf8'));
 
 test('2023 and 2024 source tables preserve full titles, classifications and shared identities', () => {
-  const catalogs = [2023, 2024, 2025].map(year => JSON.parse(fs.readFileSync(`data/generalEducation${year}.json`, 'utf8')));
+  const yearlyCurricula = [2023, 2024, 2025].map(year => JSON.parse(fs.readFileSync(`data/generalEducation${String(year).slice(-2)}.json`, 'utf8')));
   const identities = new Map(data.courses.map(c => [c.name, c.id]));
-  for (const catalog of catalogs) {
-    assert.equal(new Set(catalog.courses.map(c => c.id)).size, catalog.courses.length);
-    for (const c of catalog.courses) {
+  for (const curriculum of yearlyCurricula) {
+    assert.equal(new Set(curriculum.courses.map(c => c.id)).size, curriculum.courses.length);
+    for (const c of curriculum.courses) {
       if (identities.has(c.name)) assert.equal(c.id, identities.get(c.name), c.name);
       else identities.set(c.name, c.id);
-      assert.ok(catalog.competencies.includes(c.competencies[0]));
+      assert.ok(curriculum.competencies.includes(c.competencies[0]));
       assert.ok([1, 2, 3].includes(c.credits));
     }
   }
-  assert.deepEqual(catalogs.slice(0, 2).map(c => c.courses.length), [302, 312]);
-  assert.deepEqual(catalogs.slice(0, 2).map(c => c.courses.filter(c => c.category === 'essential').length), [6, 13]);
-  const old = name => catalogs[0].courses.find(c => c.name === name);
+  assert.deepEqual(yearlyCurricula.slice(0, 2).map(c => c.courses.length), [302, 312]);
+  assert.deepEqual(yearlyCurricula.slice(0, 2).map(c => c.courses.filter(c => c.category === 'essential').length), [6, 13]);
+  const old = name => yearlyCurricula[0].courses.find(c => c.name === name);
   assert.equal(old('한국근현대사와법').credits, 3);
   assert.equal(old('생활속의화학').credits, 3);
   assert.equal(old('지구환경변화와해양도시부산').credits, 3);
@@ -26,11 +26,11 @@ test('2023 and 2024 source tables preserve full titles, classifications and shar
   assert.equal(old('스포츠데이터의이해').credits, 3);
   assert.equal(old('정치참여,꿈을짓는부산청년').credits, 3);
   assert.equal(old('사회봉사(Ⅰ)').category, 'balance');
-  assert.equal(catalogs[1].courses.find(c => c.name === '사회봉사(Ⅰ)').category, 'essential');
+  assert.equal(yearlyCurricula[1].courses.find(c => c.name === '사회봉사(Ⅰ)').category, 'essential');
 });
 
 test('2025 catalog preserves historical classifications, separate offerings and shared course IDs', () => {
-  const legacy = JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8'));
+  const legacy = JSON.parse(fs.readFileSync('data/generalEducation25.json', 'utf8'));
   assert.equal(legacy.courses.length, 331);
   assert.equal(new Set(legacy.courses.map(c => c.id)).size, 331);
   assert.equal(legacy.courses.filter(c => c.category === 'essential').length, 15);
@@ -48,7 +48,7 @@ test('2025 catalog preserves historical classifications, separate offerings and 
 });
 
 test('historical matrix uses its own competencies and preserves hidden selections across catalogs', () => {
-  const legacy = JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8'));
+  const legacy = JSON.parse(fs.readFileSync('data/generalEducation25.json', 'utf8'));
   const elements = new Map();
   const storage = new Map();
   const element = s => {
@@ -140,8 +140,8 @@ test('ordinary profile records and custom courses survive profile simplification
   vm.runInContext('migrateCourseStorage(p);', context);
   assert.equal(storage.has(target), false);
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(normalizeProfile({...p, multi: {name: "Other"}}))', context)), p);
-  const catalog = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8'));
-  assert.ok(catalog.catalog.creditRules.every(rule => !('복수전공' in rule.credits)));
+  const curriculum = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8'));
+  assert.ok(curriculum.catalog.creditRules.every(rule => !('복수전공' in rule.credits)));
 });
 
 test('PDF catalog has all six competencies and preserves course names and credits', () => {

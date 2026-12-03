@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { catalog, directory } = require('../data/graduationData.json');
+const { catalog: graduationRequirements, directory } = require('../data/graduationData.json');
 
 test('every existing program has a sourced 2026 curriculum and credit rule', () => {
   assert.equal(Object.keys(directory).length, 90);
   let count = 0;
   for (const [key, program] of Object.entries(directory)) {
-    const rule = catalog.creditRules.find(r => r.year === 2026 && r.college === program.college &&
+    const rule = graduationRequirements.creditRules.find(r => r.year === 2026 && r.college === program.college &&
       r.department === program.department && r.major === program.major);
     assert.ok(rule, key);
     assert.deepEqual(program.credits, rule.credits);

@@ -34,14 +34,14 @@ const demo = {
 };
 
 const DATA = { ...demo };
-let catalog = { entries: [], creditRules: [] };
+let graduationRequirements = { entries: [], creditRules: [] };
 let directory = {};
 let generalEducation = { competencies: [], courses: [] };
-let generalCatalogs = {};
+let generalEducationByYear = {};
 let courseCompletionYears = {};
 const generalCourseIndexes = new WeakMap();
 
-function catalogCourse(data, id) {
+function findCourseInCurriculum(data, id) {
   if (!data) return undefined;
   if (!generalCourseIndexes.has(data.courses)) {
     generalCourseIndexes.set(data.courses, new Map(data.courses.map(course => [course.id, course])));
@@ -49,16 +49,16 @@ function catalogCourse(data, id) {
   return generalCourseIndexes.get(data.courses).get(id);
 }
 
-function latestGeneralCatalog() {
-  return Object.values(generalCatalogs).sort((a, b) => b.year - a.year)[0] || generalEducation;
+function latestGeneralEducation() {
+  return Object.values(generalEducationByYear).sort((a, b) => b.year - a.year)[0] || generalEducation;
 }
 
 function latestCourseCompetencies(course) {
-  const source = Object.values(generalCatalogs).sort((a, b) => b.year - a.year)
-    .find(data => catalogCourse(data, course.id));
+  const source = Object.values(generalEducationByYear).sort((a, b) => b.year - a.year)
+    .find(data => findCourseInCurriculum(data, course.id));
   if (!source) return course.competencies || [];
-  const version = catalogCourse(source, course.id);
-  const current = latestGeneralCatalog().competencies;
+  const version = findCourseInCurriculum(source, course.id);
+  const current = latestGeneralEducation().competencies;
   return (version.competencies || []).map(name => {
     const index = source.competencies.indexOf(name);
     return current.includes(name) || index < 0 ? name : current[index] || name;
@@ -66,18 +66,18 @@ function latestCourseCompetencies(course) {
 }
 
 function courseYears(id) {
-  return Object.keys(generalCatalogs).filter(year => generalCatalogs[year].courses.some(c => c.id === id)).sort();
+  return Object.keys(generalEducationByYear).filter(year => generalEducationByYear[year].courses.some(c => c.id === id)).sort();
 }
 
 function completedCourse(course) {
   const year = courseCompletionYears[course.id];
-  const version = generalCatalogs[year]?.courses.find(c => c.id === course.id);
+  const version = generalEducationByYear[year]?.courses.find(c => c.id === course.id);
   return version ? { ...version, completionYear: year } : course;
 }
 
 function hasCompetency(course, name) {
   const index = activeCompetencies().indexOf(name);
-  return course.competencies?.some(tag => tag === name || (index >= 0 && Object.values(generalCatalogs).some(data => data.competencies[index] === tag)));
+  return course.competencies?.some(tag => tag === name || (index >= 0 && Object.values(generalEducationByYear).some(data => data.competencies[index] === tag)));
 }
 
 function belongsToCompetencyGroup(course, name) {
@@ -90,7 +90,7 @@ function chooseCompletionYear(id) {
   if (!course || !years.length) return;
   openDialog(`<h2>${esc(course.name)}</h2><p>이수한 연도를 선택하세요. 그 해의 역량·학점·이수구분으로 반영합니다.</p>
     <div class="completion-year-options">${years.map(year => {
-      const version = generalCatalogs[year].courses.find(c => c.id === id);
+      const version = generalEducationByYear[year].courses.find(c => c.id === id);
       return `<button type="button" class="outline" data-completion-year="${year}" aria-pressed="${courseCompletionYears[id] === year}">${year}년 · ${esc(version.competencies.join(', '))} · ${version.credits}학점 · ${version.category === 'essential' ? '필수교양' : '균형교양'}</button>`;
     }).join('')}</div>`, '이수 내역 저장');
   $('#dialog-content').querySelectorAll('[data-completion-year]').forEach(button => button.addEventListener('click', () => {
@@ -110,7 +110,7 @@ function setCompletionYear(id, year) {
 }
 
 function activeCompetencies() {
-  const current = latestGeneralCatalog().competencies;
+  const current = latestGeneralEducation().competencies;
   return current.length ? current : ['주도적사고', '융합적탐색', '창의적해결', '소통형리더십', '글로벌감각', '사회적기여'];
 }
 
@@ -219,11 +219,11 @@ function rebuildColleges() {
   const entryYear = Number($('#entry').value);
   const colleges = {};
 
-  const fromRules = catalog.creditRules
+  const fromRules = graduationRequirements.creditRules
     .filter((r) => String(r.year) === $('#entry').value)
     .map((r) => ({ ...r, majors: r.major ? [r.major] : [] }));
 
-  const fromEntries = catalog.entries.filter(
+  const fromEntries = graduationRequirements.entries.filter(
     (r) => !r.scheduledOpening || Number(r.scheduledOpening.slice(0, 4)) <= entryYear
   );
 
@@ -291,29 +291,29 @@ function start(p, seed = false) {
   p = normalizeProfile(p);
   migrateCourseStorage(p);
   profile = p;
-  if (Object.keys(generalCatalogs).length) {
-    const merged = new Map(Object.values(generalCatalogs).sort((a, b) => a.year - b.year).flatMap(data => data.courses).map(c => [c.id, c]));
-    generalEducation = { ...latestGeneralCatalog(), courses: [...merged.values()] };
+  if (Object.keys(generalEducationByYear).length) {
+    const merged = new Map(Object.values(generalEducationByYear).sort((a, b) => a.year - b.year).flatMap(data => data.courses).map(c => [c.id, c]));
+    generalEducation = { ...latestGeneralEducation(), courses: [...merged.values()] };
   }
   courseCompletionYears = read(`${storageKey(p)}:completion-years`, {});
   rule =
-    catalog.creditRules.find(
+    graduationRequirements.creditRules.find(
       (r) => String(r.year) === p.entry &&
         r.college === p.college &&
         r.department === p.department &&
         r.major === p.major
     ) ||
-    catalog.creditRules.find(
+    graduationRequirements.creditRules.find(
       (r) => String(r.year) === p.entry &&
         r.college === p.college &&
         r.department === p.department &&
         !r.major
-    ) || (isMajorUndecided() ? catalog.creditRules.find(
+    ) || (isMajorUndecided() ? graduationRequirements.creditRules.find(
       (r) => String(r.year) === p.entry && r.college === p.college && r.department === p.department
     ) : undefined);
 
   program = directory[`${p.department}::${p.major || p.department}`] || directory[p.major || p.department];
-  unit = catalog.entries.find(
+  unit = graduationRequirements.entries.find(
     (r) => r.college === p.college &&
       (r.department || r.college) === p.department &&
       (r.majors.includes(p.major) || !r.majors.length || isMajorUndecided())
@@ -392,7 +392,7 @@ $('#profile-form').addEventListener('submit', (e) => {
 });
 
 $('#try-demo').addEventListener('click', () => {
-  const r = catalog.creditRules.find((item) =>
+  const r = graduationRequirements.creditRules.find((item) =>
     String(item.year) === '2025' && item.college === '정보융합대학' && item.major === '컴퓨터공학전공');
   if (!r) return;
   demoMode = true;
@@ -733,7 +733,7 @@ function renderGeneralCompletion(courses) {
   }).join('');
   const competencies = activeCompetencies();
   $('#general-competency-headings').innerHTML = competencies.map((name, index) => {
-    const previousNames = [...new Set(Object.values(generalCatalogs).map(data => data.competencies[index]).filter(previous => previous && previous !== name))];
+    const previousNames = [...new Set(Object.values(generalEducationByYear).map(data => data.competencies[index]).filter(previous => previous && previous !== name))];
     return `<th scope="col">${esc(name)}${previousNames.length ? `<small>(${esc(previousNames.join(' · '))})</small>` : ''}</th>`;
   }).join('');
   const rows = [
@@ -967,7 +967,7 @@ document.addEventListener('click', (e) => {
   const links = [
     [unit?.graduationPageUrl, '학과 졸업안내 공식 홈페이지로 이동'],
     ...(unit?.attachments || []).map((f) => [f.url, f.name]),
-    [catalog.commonGraduationPageUrl, '학교 공통 졸업안내 공식 홈페이지로 이동']
+    [graduationRequirements.commonGraduationPageUrl, '학교 공통 졸업안내 공식 홈페이지로 이동']
   ];
   const creditsText = Object.entries(rule?.credits || {})
     .map(([k, v]) => `${esc(k)} ${v ?? '—'}`)
@@ -1094,28 +1094,28 @@ async function init() {
     const res = await fetch('./data/graduationData.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const jsonData = await res.json();
-    catalog = jsonData.catalog || jsonData;
+    graduationRequirements = jsonData.catalog || jsonData;
     directory = jsonData.directory || {};
-    const generalRes = await fetch('./data/generalEducationCatalog.json');
+    const generalRes = await fetch('./data/generalEducationYears.json');
     if (!generalRes.ok) throw new Error(`HTTP ${generalRes.status}`);
     const { years } = await generalRes.json();
     if (!Array.isArray(years) || !years.length || years.some(year => !Number.isInteger(year))) throw new Error('Invalid curriculum years');
-    const catalogs = await Promise.all(years.map(async year => {
-      const response = await fetch(`./data/generalEducation${year}.json`);
+    const loadedYearEntries = await Promise.all(years.map(async year => {
+      const response = await fetch(`./data/generalEducation${String(year).slice(-2)}.json`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (data.year !== year) throw new Error(`Curriculum year mismatch: ${year}`);
       return [String(year), data];
     }));
-    generalCatalogs = Object.fromEntries(catalogs);
-    generalEducation = latestGeneralCatalog();
+    generalEducationByYear = Object.fromEntries(loadedYearEntries);
+    generalEducation = latestGeneralEducation();
   } catch (err) {
     console.error('졸업 데이터를 불러오지 못했습니다:', err);
     $('#live').textContent = '졸업 데이터를 불러오는 데 실패했습니다.';
     return;
   }
 
-  const years = [...new Set(catalog.creditRules.map((r) => r.year))].reverse();
+  const years = [...new Set(graduationRequirements.creditRules.map((r) => r.year))].reverse();
   setSelectOptions($('#entry'), years, '입학 연도를 선택하세요');
   rebuildColleges();
 
