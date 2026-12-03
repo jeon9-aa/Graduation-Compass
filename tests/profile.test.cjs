@@ -35,6 +35,30 @@ function app(mobile = false) {
   return { run, element };
 }
 
+test('selecting a historical year keeps the course in place while updating its tags and completion', () => {
+  const { run, element } = app();
+  element('#grade-filter').value = 'all';
+  element('#status-filter').value = 'all';
+  run(`generalCatalogs = {'2026': general, '2025': legacy};
+    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    start({...computer, entry: String(computer.year)});
+    const course = DATA.courses.find(c => c.name === '시사로보는한국사회Ⅰ');
+    opened.clear(); opened.add('balance'); opened.add('balance-competency-4');
+    setCompletionYear(course.id, '2025');`);
+  assert.equal(run("opened.has('balance-competency-2')"), false);
+  assert.equal(run('opened.size'), 2);
+  const html = element('#courses').innerHTML;
+  const group = html.match(/data-group="balance-competency-4" open[\s\S]*?<\/details>/)[0];
+  assert.match(group, /시사로보는한국사회Ⅰ/);
+  assert.match(group, new RegExp(`data-course="${run('course.id')}" checked`));
+  const row = group.match(new RegExp(`<label class="course-row">\\s*<input[^>]*data-course="${run('course.id')}"[\\s\\S]*?<\\/label>`))[0];
+  assert.match(row, /2025년 이수/);
+  assert.match(row, /확산적연계/);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[4].done'), false);
+  assert.equal(run('calculate(selected).total'), 3);
+});
+
 test('completion years mix historical classifications in one matrix and persist per profile', () => {
   const { run, element } = app();
   run(`generalCatalogs = {'2026': general, '2025': legacy};

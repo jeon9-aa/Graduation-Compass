@@ -67,6 +67,8 @@ function chooseCompletionYear(id) {
   $('#dialog-content').querySelectorAll('[data-completion-year]').forEach(button => button.addEventListener('click', () => {
     setCompletionYear(id, button.dataset.completionYear);
     $('#dialog').close();
+    const input = document.querySelector(`[data-course="${id}"]`);
+    input?.focus?.({ preventScroll: true });
   }));
 }
 
@@ -408,7 +410,7 @@ function matchingCourses() {
   const query = $('#search').value.trim().toLowerCase();
   const grade = $('#grade-filter').value;
   const status = $('#status-filter').value;
-  return (DATA.courses || []).map(completedCourse).filter(c =>
+  return (DATA.courses || []).filter(c =>
     (!isMajorUndecided() || ['essential', 'balance'].includes(c.category)) &&
     (!query || c.name.toLowerCase().includes(query)) &&
     (grade === 'all' || (c.years || [c.year]).some((year) => String(year) === grade)) &&
@@ -428,7 +430,8 @@ function renderSearchSuggestions() {
   }
   const matches = matchingCourses();
   $('#search-suggestions').innerHTML = matches.length
-    ? `<p>${matches.length}개 과목 · 선택하면 목록으로 이동해요${matches.length > 8 ? ' (상위 8개 표시)' : ''}</p><ul>${matches.slice(0, 8).map(c => {
+    ? `<p>${matches.length}개 과목 · 선택하면 목록으로 이동해요${matches.length > 8 ? ' (상위 8개 표시)' : ''}</p><ul>${matches.slice(0, 8).map(listedCourse => {
+        const c = completedCourse(listedCourse);
         const category = DATA.categories.find(cat => cat.id === c.category)?.name || '';
         return `<li><button type="button" data-search-course="${esc(c.id)}"><span>${esc(c.name)}</span><small>${esc(category)} · ${c.credits}학점${c.year ? ` · ${(c.years || [c.year]).join('·')}학년` : ''}${selected.has(c.id) ? ' · 이수' : ''}</small></button></li>`;
       }).join('')}</ul>`
@@ -445,7 +448,7 @@ function goToSearchCourse(id) {
   $('#status-filter').value = 'all';
   opened.add(course.category === 'common' ? 'required' : course.category);
   if (['essential', 'balance'].includes(course.category)) {
-    const index = generalEducation.competencies.findIndex(name => hasCompetency(completedCourse(course), name));
+    const index = generalEducation.competencies.findIndex(name => hasCompetency(course, name));
     opened.add(`${course.category}-competency-${index < 0 ? 'other' : index}`);
   }
   closeSearchSuggestions();
@@ -594,7 +597,8 @@ function renderCourses(s) {
 
       const isOpen = filtering || opened.has(cat.id) || (cat.id === 'required' && opened.has('common'));
       const renderRows = (courses) => courses
-        .map((c) => {
+        .map((listedCourse) => {
+          const c = completedCourse(listedCourse);
           const tags = [
             ...departmentCourseMarks(c).map(mark => `<i class="department-course-mark${mark.optional || mark.needsCheck ? ' is-conditional' : ''}" title="${esc(mark.note)}">${esc(mark.label)}</i>`),
             c.year ? `${(c.years || [c.year]).join('·')}학년` : '',
@@ -604,6 +608,7 @@ function renderCourses(s) {
               : '',
             c.area ? `<i>${esc(c.area)}</i>` : '',
             c.note ? `<i>${esc(c.note)}</i>` : '',
+            c.category !== listedCourse.category ? `<i>${c.category === 'essential' ? '필수교양' : '균형교양'}으로 인정</i>` : '',
             selected.has(c.id) && c.completionYear ? `<i>${c.completionYear}년 이수</i>` : '',
             ...(c.competencies || []).map((a) => `<i>${esc(a)}</i>`)
           ]
@@ -729,7 +734,7 @@ function goToGeneralCompetency(category, competency, area = '') {
   closeSearchSuggestions();
   renderCourses(calculate(selected));
   const destination = $(`[data-group="${key}"]`);
-  const course = area ? DATA.courses.map(completedCourse).find(c => c.category === category &&
+  const course = area ? DATA.courses.find(c => c.category === category &&
     c.area === area && hasCompetency(c, competency)) : null;
   const input = course && destination
     ? [...destination.querySelectorAll('[data-course]')].find(input => input.dataset.course === course.id)
