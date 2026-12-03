@@ -148,6 +148,32 @@ test('2023 and 2024 years update course category, credits and competencies witho
   assert.equal(run(`courseYears(DATA.courses.find(c => c.name === '자동차변천사').id).join(',')`), '2023');
 });
 
+test('a new curriculum updates summary groups without changing historical competency labels or completion', () => {
+  const { run, element } = app();
+  run(`generalCatalogs = {'2025': legacy, '2026': general};
+    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    start({...computer, entry: String(computer.year)});
+    const target = DATA.courses.find(c => c.name === '시사로보는한국사회Ⅰ');
+    setCompletionYear(target.id, '2025');
+    const future = JSON.parse(JSON.stringify(general));
+    future.year = 2027;
+    future.competencies[0] = '테스트용신규역량';
+    future.courses = future.courses.map(c => ({...c, competencies: c.id === target.id ? ['테스트용신규역량'] : c.competencies.map(name => name === general.competencies[0] ? '테스트용신규역량' : name)}));
+    generalCatalogs['2027'] = future;
+    start(profile);`);
+  assert.equal(run('generalEducation.year'), 2027);
+  assert.equal(run('courseCompletionYears[target.id]'), '2025');
+  assert.equal(run('calculate(selected).total'), 3);
+  assert.equal(run('calculate(selected).courses[0].competencies[0]'), '확산적연계');
+  assert.equal(run("belongsToCompetencyGroup(DATA.courses.find(c => c.id === target.id), '테스트용신규역량')"), true);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[0].done'), false);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[4].done'), false);
+  assert.match(element('#general-competency-headings').innerHTML, /테스트용신규역량/);
+  run('chooseCompletionYear(target.id);');
+  assert.match(element('#dialog-content').innerHTML, /2025년 · 확산적연계/);
+});
+
 test('selected program displays major courses and respects viewport default', () => {
   for (const mobile of [false, true]) {
     const { run, element } = app(mobile);
