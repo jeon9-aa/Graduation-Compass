@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { catalog, directory } = require('../graduation-data.json');
+const { catalog, directory } = require('../data/graduationData.json');
 
 test('every existing program has a sourced 2026 curriculum and credit rule', () => {
   assert.equal(Object.keys(directory).length, 90);

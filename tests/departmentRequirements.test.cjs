@@ -2,12 +2,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const test = require('node:test');
-const general = JSON.parse(fs.readFileSync('general-education.json', 'utf8'));
-const data = JSON.parse(fs.readFileSync('graduation-data.json', 'utf8'));
+const general = JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8'));
+const data = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8'));
 const context = vm.createContext({
   document: { querySelector() { return { addEventListener() {} }; }, addEventListener() {} }, general
 });
-const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const script = fs.readFileSync('app.js', 'utf8');
 vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
 vm.runInContext('generalEducation = general', context);
 test('legend sums course credits and counts choice groups once and updates with profile and completion changes', () => {

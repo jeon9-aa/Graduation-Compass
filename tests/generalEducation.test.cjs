@@ -2,10 +2,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const test = require('node:test');
-const data = JSON.parse(fs.readFileSync('general-education.json', 'utf8'));
+const data = JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8'));
 
 test('2023 and 2024 source tables preserve full titles, classifications and shared identities', () => {
-  const catalogs = [2023, 2024, 2025].map(year => JSON.parse(fs.readFileSync(`general-education-${year}.json`, 'utf8')));
+  const catalogs = [2023, 2024, 2025].map(year => JSON.parse(fs.readFileSync(`data/generalEducation${year}.json`, 'utf8')));
   const identities = new Map(data.courses.map(c => [c.name, c.id]));
   for (const catalog of catalogs) {
     assert.equal(new Set(catalog.courses.map(c => c.id)).size, catalog.courses.length);
@@ -30,7 +30,7 @@ test('2023 and 2024 source tables preserve full titles, classifications and shar
 });
 
 test('2025 catalog preserves historical classifications, separate offerings and shared course IDs', () => {
-  const legacy = JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'));
+  const legacy = JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8'));
   assert.equal(legacy.courses.length, 331);
   assert.equal(new Set(legacy.courses.map(c => c.id)).size, 331);
   assert.equal(legacy.courses.filter(c => c.category === 'essential').length, 15);
@@ -48,7 +48,7 @@ test('2025 catalog preserves historical classifications, separate offerings and 
 });
 
 test('historical matrix uses its own competencies and preserves hidden selections across catalogs', () => {
-  const legacy = JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'));
+  const legacy = JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8'));
   const elements = new Map();
   const storage = new Map();
   const element = s => {
@@ -57,7 +57,7 @@ test('historical matrix uses its own competencies and preserves hidden selection
   };
   const context = vm.createContext({ document: { querySelector: element, addEventListener() {} },
     localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) }, legacy, data, console });
-  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = fs.readFileSync('app.js', 'utf8');
   vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
   const run = code => vm.runInContext(code, context);
   run(`generalEducation = legacy; renderGeneralCompletion(legacy.courses);`);
@@ -73,7 +73,7 @@ test('historical matrix uses its own competencies and preserves hidden selection
 });
 
 test('credit rules use the balance education key and preserve computer engineering targets', () => {
-  const rules = JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')).catalog.creditRules;
+  const rules = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8')).catalog.creditRules;
   assert.ok(rules.length > 0);
   for (const rule of rules) {
     assert.ok('균형교양' in rule.credits);
@@ -88,7 +88,7 @@ test('general checklist requires all essential competencies and balance row/colu
   const context = vm.createContext({
     document: { querySelector() { return { addEventListener() {} }; }, addEventListener() {} }, console
   });
-  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = fs.readFileSync('app.js', 'utf8');
   vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
   const competencies = ['주도적사고', '융합적탐색', '창의적해결', '소통형리더십', '글로벌감각', '사회적기여'];
   const areas = ['인간문화', '사회역사', '자연과학기술'];
@@ -125,7 +125,7 @@ test('ordinary profile records and custom courses survive profile simplification
       setItem(k, v) { storage.set(k, v); }
     }, p, console
   });
-  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = fs.readFileSync('app.js', 'utf8');
   vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
   vm.runInContext('migrateCourseStorage(p);', context);
   const target = prefix + JSON.stringify(p);
@@ -140,7 +140,7 @@ test('ordinary profile records and custom courses survive profile simplification
   vm.runInContext('migrateCourseStorage(p);', context);
   assert.equal(storage.has(target), false);
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(normalizeProfile({...p, multi: {name: "Other"}}))', context)), p);
-  const catalog = JSON.parse(fs.readFileSync('graduation-data.json', 'utf8'));
+  const catalog = JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8'));
   assert.ok(catalog.catalog.creditRules.every(rule => !('복수전공' in rule.credits)));
 });
 
@@ -179,7 +179,7 @@ test('nested groups, filters, completion and saved expansion work together', () 
     localStorage: { getItem() { return null; }, setItem() {} },
     console, data, window: { matchMedia() { return { matches: true }; } }
   });
-  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = fs.readFileSync('app.js', 'utf8');
   vm.runInContext(script.replace(/\binit\(\);\s*$/, ''), context);
   const run = code => vm.runInContext(code, context);
   run(`generalEducation = data; DATA.courses = data.courses; DATA.areas = []; DATA.competencies = data.competencies; DATA.total = 130; renderCourses(calculate(selected));`);

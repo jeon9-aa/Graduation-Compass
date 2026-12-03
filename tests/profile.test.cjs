@@ -17,12 +17,12 @@ function app(mobile = false) {
     document: { querySelector: element, addEventListener() {} },
     window: { matchMedia() { return { matches: mobile }; }, scrollTo() {} },
     localStorage: { length: 0, getItem(k) { return storage.get(k) ?? null; }, setItem(k, v) { storage.set(k, v); } },
-    fixture: JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')),
-    general: JSON.parse(fs.readFileSync('general-education.json', 'utf8')),
-    legacy: JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8')),
-    historical: Object.fromEntries([2023, 2024].map(year => [year, JSON.parse(fs.readFileSync(`general-education-${year}.json`, 'utf8'))]))
+    fixture: JSON.parse(fs.readFileSync('data/graduationData.json', 'utf8')),
+    general: JSON.parse(fs.readFileSync('data/generalEducation2026.json', 'utf8')),
+    legacy: JSON.parse(fs.readFileSync('data/generalEducation2025.json', 'utf8')),
+    historical: Object.fromEntries([2023, 2024].map(year => [year, JSON.parse(fs.readFileSync(`data/generalEducation${year}.json`, 'utf8'))]))
   });
-  const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = fs.readFileSync('app.js', 'utf8');
   const run = code => vm.runInContext(code, context);
   run(script.replace(/\binit\(\);\s*$/, ''));
   run(`catalog = fixture.catalog; directory = fixture.directory; generalEducation = general;
@@ -48,8 +48,9 @@ test('completion years mix historical classifications in one matrix and persist 
   assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[3].done`), true);
   assert.equal(run(`generalChecklist(calculate(selected).courses)[2].items[0].done`), false);
   assert.equal(run('calculate(selected).total'), 2);
-  assert.match(element('#completed').innerHTML, /2025년 · 협력적소통/);
-  assert.match(element('#completed').innerHTML, /2026년 · 주도적사고/);
+  const completedText = element('#completed').innerHTML.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  assert.match(completedText, /2025년\s*· 협력적소통/);
+  assert.match(completedText, /2026년\s*· 주도적사고/);
   run('start(profile);');
   assert.equal(run('courseCompletionYears[physics.id]'), '2025');
   run(`setCompletionYear(physics.id, '2026');`);
@@ -86,6 +87,11 @@ test('checking a catalog course asks for its completion year before adding credi
   assert.equal(run('courseCompletionYears[id]'), '2025');
   run('toggleCourse(id);');
   assert.equal(run('calculate(selected).total'), 0);
+  assert.equal(run('courseCompletionYears[id]'), undefined);
+  assert.equal(run('read(`${storageKey(profile)}:completion-years`, {})[id]'), undefined);
+  run('start(profile); toggleCourse(id);');
+  assert.doesNotMatch(element('#dialog-content').innerHTML, /aria-pressed="true"/);
+  assert.equal(run('selected.has(id)'), false);
 });
 
 test('2023 and 2024 years update course category, credits and competencies without duplicate records', () => {
@@ -232,7 +238,7 @@ test('department card shows selectable course metadata and legend omits the visi
   const card = element('#department-requirements').innerHTML;
   assert.equal((card.match(/data-department-course=/g) || []).length, 4);
   assert.doesNotMatch(card, /<i>균형교양<\/i>/);
-  assert.match(card, /물리학과, 2026학번이 반드시 이수해야 졸업이 가능한 균형\s*교양 과목입니다/);
+  assert.match(card.replace(/<[^>]*>/g, ''), /물리학과, 2026학번이 반드시 이수해야 졸업이 가능한 균형\s*교양 과목입니다/);
   assert.equal((card.match(/type="checkbox"/g) || []).length, 4);
   assert.doesNotMatch(card, /↗/);
   assert.match(card, /자연과학기술/);
