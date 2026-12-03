@@ -23,11 +23,11 @@
 
 첫 화면에서 입학 연도와 단과대학, 학과·학부를 선택하고 **내 교육과정 보기**를 누릅니다. 세부 전공이 정해지지 않은 경우, 교양 졸업요건 위주로 확인할 수 있습니다. **예시로 둘러보기**로 샘플로 먼저 사이트를 살펴볼 수도 있습니다.
 
-![첫 화면](docs/screenshots/01-start.png)
+![첫 화면](docs/screenshots/start.png)
 
 학사 용어가 낯설다면 상단의 **새내기를 위한 용어 설명**에서 전공필수, 균형교양, 자유선택 등의 의미를 확인할 수 있습니다.
 
-![새내기를 위한 학사 용어 설명](docs/screenshots/02-glossary.png)
+![새내기를 위한 학사 용어 설명](docs/screenshots/glossary.png)
 
 ### 2. 졸업 학점 현황 확인
 
@@ -35,7 +35,7 @@
 
 아래 화면은 **2025학번 컴퓨터공학전공의 예시**이며, 132학점 중 66학점을 이수한 상태입니다. 필요학점은 선택한 입학 연도와 전공에 따라 달라집니다.
 
-![총 이수학점과 분류별 학점 현황 대시보드](docs/screenshots/03-dashboard.png)
+![총 이수학점과 분류별 학점 현황 대시보드](docs/screenshots/dashboard.png)
 
 ### 3. 교양 영역과 핵심역량 확인
 
@@ -43,11 +43,11 @@
 
 각 칸을 클릭하면 관련 과목 목록으로 이동합니다.
 
-![교양 영역 및 핵심역량별 이수표](docs/screenshots/04-general-education.png)
+![교양 영역 및 핵심역량별 이수표](docs/screenshots/generalEducation.png)
 
 **교양 이수 기준**에서 교양 졸업요건 설명과 영역·핵심역량 충족 및 미충족 예시를 확인할 수 있습니다.
 
-![교양 교육과정 기준과 충족·미충족 예시](docs/screenshots/07-requirements-guide.png)
+![교양 교육과정 기준과 충족·미충족 예시](docs/screenshots/requirementsGuide.png)
 
 ### 4. 과목 검색 및 이수 기록 관리
 
@@ -55,7 +55,7 @@
 
 2026학년도 편성표에 없는 과목이나 타 전공 과목은 **내 과목 추가**로 등록할 수 있습니다. 하단 메뉴바를 통해 원하는 기능에 편리하게 이동할 수 있습니다.
 
-![과목 검색과 체크, 이수한 과목 목록](docs/screenshots/05-courses.png)
+![과목 검색과 체크, 이수한 과목 목록](docs/screenshots/courses.png)
 
 ### 5. 졸업 기준과 공식 자료 확인
 
