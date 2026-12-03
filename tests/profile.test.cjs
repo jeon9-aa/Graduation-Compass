@@ -19,7 +19,8 @@ function app(mobile = false) {
     localStorage: { length: 0, getItem(k) { return storage.get(k) ?? null; }, setItem(k, v) { storage.set(k, v); } },
     fixture: JSON.parse(fs.readFileSync('graduation-data.json', 'utf8')),
     general: JSON.parse(fs.readFileSync('general-education.json', 'utf8')),
-    legacy: JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8'))
+    legacy: JSON.parse(fs.readFileSync('general-education-2025.json', 'utf8')),
+    historical: Object.fromEntries([2023, 2024].map(year => [year, JSON.parse(fs.readFileSync(`general-education-${year}.json`, 'utf8'))]))
   });
   const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
   const run = code => vm.runInContext(code, context);
@@ -85,6 +86,36 @@ test('checking a catalog course asks for its completion year before adding credi
   assert.equal(run('courseCompletionYears[id]'), '2025');
   run('toggleCourse(id);');
   assert.equal(run('calculate(selected).total'), 0);
+});
+
+test('2023 and 2024 years update course category, credits and competencies without duplicate records', () => {
+  const { run, element } = app();
+  run(`generalCatalogs = {...historical, '2025': legacy, '2026': general};
+    const computer = catalog.creditRules.find(r => r.major === '컴퓨터공학전공');
+    start({...computer, entry: String(computer.year)});
+    const service = DATA.courses.find(c => c.name === '사회봉사(Ⅰ)');
+    const architecture = DATA.courses.find(c => c.name === '세상을만든건축이야기');
+    const algebra = DATA.courses.find(c => c.name === '선형대수');
+    setCompletionYear(service.id, '2023'); setCompletionYear(architecture.id, '2024');
+    setCompletionYear(algebra.id, '2023');`);
+  assert.equal(run('calculate(selected).byCategory.balance'), 6);
+  assert.equal(run('calculate(selected).byCategory.essential'), 0);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), true);
+  run(`chooseCompletionYear(service.id);`);
+  for (const year of [2023, 2024, 2025, 2026]) assert.match(element('#dialog-content').innerHTML, new RegExp(`${year}년`));
+  assert.match(element('#dialog-content').innerHTML, /2023년 · 사회적실천 · 1학점 · 균형교양/);
+  assert.match(element('#dialog-content').innerHTML, /2024년 · 사회적실천 · 1학점 · 필수교양/);
+  run(`setCompletionYear(service.id, '2024'); setCompletionYear(architecture.id, '2025'); setCompletionYear(algebra.id, '2025');`);
+  assert.equal(run('calculate(selected).byCategory.balance'), 6);
+  assert.equal(run('calculate(selected).byCategory.essential'), 1);
+  assert.equal(run('calculate(selected).courses.length'), 3);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[2].done'), false);
+  assert.equal(run('generalChecklist(calculate(selected).courses)[2].items[3].done'), true);
+  run(`start(profile);`);
+  assert.equal(run('courseCompletionYears[service.id]'), '2024');
+  assert.equal(run('calculate(selected).total'), 7);
+  assert.equal(run('DATA.courses.filter(c => c.name === service.name).length'), 1);
+  assert.equal(run(`courseYears(DATA.courses.find(c => c.name === '자동차변천사').id).join(',')`), '2023');
 });
 
 test('selected program displays major courses and respects viewport default', () => {
