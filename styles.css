@@ -1637,7 +1637,9 @@ input:not([type="checkbox"]):hover, select:not(:disabled):hover { border-color: 
 .text-btn, .source-button, .demo-link { font-size: 13px; min-height: 40px; }
 .text-btn:hover, .source-button:hover, .demo-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .outline { font-size: 14px; min-height: 44px; border-color: #cbd5e1; }
-.outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+@media (hover: hover) and (pointer: fine) {
+  .outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+}
 .filters { border: 0; }
 .course-add-row { align-items: flex-start; margin: 0 0 20px; }
 .course-add-row #course-note { padding-top: 8px; line-height: 1.75; }
