@@ -363,7 +363,7 @@ function start(p, seed = false) {
   if (seed) save(`${storageKey(p)}:custom`, demo.customCourses);
   $('#goal').textContent = DATA.total ?? '미확인';
   $('#course-note').textContent = isMajorUndecided()
-    ? `세부 전공 미선택 시 교양 과목만 표시해요. 목록에 없는 이수 과목은 ‘내 과목 추가’로 등록할 수 있어요. 추가한 전공 과목도 학점 계산에 반영되지만, 과목 목록에는 표시되지 않아요.${rule?.major ? ` 학점 계산은 ${rule.major} 기준이며, 세부 전공을 선택하면 해당 기준으로 바뀌어요.` : ' 전공을 포함한 학점 계산은 학부 기준으로 유지해요.'}`
+    ? '세부 전공 미선택 시 교양 과목만 표시해요. 목록에 없는 이수 과목은 ‘내 과목 추가’로 등록할 수 있어요. 추가한 전공 과목도 학점 계산에 반영되지만, 과목 목록에는 표시되지 않아요.'
     : program
     ? '편성표에 없는 과목(타 전공, ocu 등)은 직접 추가할 수 있어요.'
     : '이 전공은 과목별 자료가 아직 등록되지 않았어요. 성적표에 있는 과목을 추가해 주세요.';
@@ -387,6 +387,12 @@ function start(p, seed = false) {
   $('#dashboard').hidden = false;
   $('#header-source').hidden = false;
   $('#profile-label').textContent = `${p.entry}학번 · ${p.major || p.department} · ${p.college}`;
+  $('#profile-calculation-note').hidden = !isMajorUndecided();
+  $('#profile-calculation-note').textContent = isMajorUndecided()
+    ? rule?.major
+      ? `학점 계산은 ${rule.major} 기준이며, 세부 전공을 선택하면 해당 기준으로 바뀌어요.`
+      : '전공을 포함한 학점 계산은 학부 기준으로 유지해요.'
+    : '';
 
   $('.general-matrix').open = !window.matchMedia('(max-width: 800px)').matches;
 
@@ -882,9 +888,11 @@ for (const id of ['search', 'grade-filter', 'status-filter']) {
   });
 }
 
-function openDialog(html, buttonLabel = '확인했어요') {
+function openDialog(html, buttonLabel = '확인했어요', formId = '') {
   $('#dialog-content').innerHTML = html;
   $('#dialog-ok').textContent = buttonLabel;
+  $('#dialog-ok').type = formId ? 'submit' : 'button';
+  $('#dialog-ok').setAttribute('form', formId);
   $('#dialog').showModal();
 }
 
@@ -942,7 +950,10 @@ $('#back-to-top').addEventListener('click', () => {
 });
 
 for (const id of ['close-dialog', 'dialog-ok']) {
-  $(`#${id}`).addEventListener('click', () => $('#dialog').close());
+  $(`#${id}`).addEventListener('click', () => {
+    if (id === 'dialog-ok' && $('#dialog-ok').type === 'submit') return;
+    $('#dialog').close();
+  });
 }
 
 $('#dialog').addEventListener('click', (event) => {
@@ -1053,9 +1064,8 @@ $('#add-course').addEventListener('click', () => {
       <label>학기<select name="semester"><option>1</option><option>2</option></select></label>
       <label>교양 영역 (선택)<input name="area" maxlength="40"></label>
       <label>핵심역량 (쉼표로 구분)<input name="tags" maxlength="100"></label>
-      <button class="primary" type="submit">이수한 과목으로 추가</button>
     </form>
-  `);
+  `, '이수한 과목으로 추가', 'new-course');
 
   $('#new-course').addEventListener('submit', (e) => {
     e.preventDefault();

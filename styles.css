@@ -314,12 +314,23 @@ input[type="checkbox"] {
 .heading-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .heading-title-row .heading-title { min-width: 0; }
 .heading-title-row .source-button { flex-shrink: 0;  border: none; }
-.heading #profile-label {
-  width: 100%;
-  max-width: none;
+.profile-label-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   margin-top: 4px;
+}
+.heading #profile-label {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
   white-space: nowrap;
   overflow-x: auto;
+}
+.heading #profile-calculation-note {
+  max-width: none;
+  margin: 0;
 }
 .course-add-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .course-add-row #add-course { flex-shrink: 0; }

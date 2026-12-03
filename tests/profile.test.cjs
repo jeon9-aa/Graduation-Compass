@@ -244,7 +244,8 @@ test('undecided major retains credit calculations while listing only general edu
   assert.equal(run('profile.major'), '');
   assert.equal(run('DATA.total'), 132);
   assert.equal(run('electiveTarget(rule.credits)'), 53);
-  assert.match(element('#course-note').textContent, /컴퓨터공학전공 기준/);
+  assert.match(element('#profile-calculation-note').textContent, /컴퓨터공학전공 기준/);
+  assert.equal(element('#profile-calculation-note').hidden, false);
   run(`DATA.courses.push({ id: 'user-major', name: '직접 추가한 전공', credits: 3, category: 'elective' });
     selected.add('user-major'); render();`);
   assert.equal(run('calculate(selected).byCategory.elective'), 3);
@@ -253,6 +254,7 @@ test('undecided major retains credit calculations while listing only general edu
   assert.equal(run('matchingCourses().every(c => ["essential", "balance"].includes(c.category))'), true);
   assert.doesNotMatch(element('#courses').innerHTML, /직접 추가한 전공/);
   run(`start({ ...computer, entry: '2026' });`);
+  assert.equal(element('#profile-calculation-note').hidden, true);
   assert.equal(run('matchingCourses().some(c => c.category === "elective")'), true);
 });
 
