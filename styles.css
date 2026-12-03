@@ -1637,8 +1637,6 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 .completed-item { font-size: 14px; }
 .completed-item button { min-width: 44px; min-height: 44px; border-radius: 6px; }
 .completed-item button:hover { color: #b91c1c; background: #fef2f2; }
-.completed-item .completion-year-edit { display: block; width: auto; font-size: 13px; color: var(--accent); padding: 6px 8px; margin-top: 4px; }
-.completed-item .completion-year-edit:hover { color: var(--accent); background: #eff6ff; }
 .completion-year-options { display: grid; gap: 10px; margin: 20px 0; }
 .completion-year-options button { min-height: 48px; white-space: normal; text-align: left; }
 .completion-year-options button[aria-pressed="true"] { background: #eff6ff; border-color: var(--accent); }
