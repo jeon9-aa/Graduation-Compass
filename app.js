@@ -1109,9 +1109,36 @@ $('#add-course').addEventListener('click', () => {
   });
 });
 
+function syncCompletedCardHeight() {
+  const card = $('#completed-courses');
+  if (!window.matchMedia('(min-width: 801px)').matches) {
+    card.style.removeProperty('--completed-card-height');
+    return;
+  }
+  const summary = $('#courses > [data-group="free"] > summary')
+    || $('#courses > .course-group:last-child > summary');
+  if (!summary || !card.getClientRects().length) return;
+  const height = Math.max(0, summary.getBoundingClientRect().bottom - card.getBoundingClientRect().top);
+  card.style.setProperty('--completed-card-height', `${height}px`);
+}
+
 async function init() {
   positionDepartmentRequirements();
   window.matchMedia('(max-width: 800px)').addEventListener('change', positionDepartmentRequirements);
+  let completedCardFrame = null;
+  const scheduleCompletedCardHeight = () => {
+    if (completedCardFrame !== null) return;
+    completedCardFrame = window.requestAnimationFrame(() => {
+      completedCardFrame = null;
+      syncCompletedCardHeight();
+    });
+  };
+  window.addEventListener('resize', scheduleCompletedCardHeight);
+  const completedCardResizeObserver = new ResizeObserver(scheduleCompletedCardHeight);
+  completedCardResizeObserver.observe($('#course-selection'));
+  completedCardResizeObserver.observe($('#department-requirements'));
+  const completedCardMutationObserver = new MutationObserver(scheduleCompletedCardHeight);
+  completedCardMutationObserver.observe($('#courses'), { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
   let navigationFrame = null;
   const scheduleNavigation = () => {
     if (navigationFrame !== null) return;

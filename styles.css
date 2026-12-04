@@ -999,17 +999,7 @@ input[type="checkbox"] {
 }
 
 
-/* 푸터 & 다이얼로그 */
-footer {
-  border-top: 1px solid var(--line);
-  margin-top: 35px;
-  padding-top: 22px;
-  color: #64748b;
-  font-size: 11px;
-  display: flex;
-  justify-content: space-between;
-}
-
+/* 다이얼로그 */
 dialog {
   border: 1px solid #e2e8f0;
   border-radius: 15px;
@@ -1419,11 +1409,6 @@ html { scroll-padding-bottom: 100px; }
     font-size: 11px;
   }
 
-  footer {
-    flex-direction: column;
-    gap: 6px;
-  }
-
   .badge {
     font-size: 10px;
   }
@@ -1660,6 +1645,7 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 .general-table .general-required { background: #fff; }
 .general-rule-note { color: var(--muted); }
 @media (min-width: 801px) {
+    max-height: 100%;
   #course-selection > .section-heading > div {
     display: flex;
     align-items: baseline;
