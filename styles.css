@@ -1645,7 +1645,27 @@ input[type="checkbox"] { width: 20px; height: 20px; }
 .general-table .general-required { background: #fff; }
 .general-rule-note { color: var(--muted); }
 @media (min-width: 801px) {
+  .workspace > .side {
+    display: flex;
+    flex-direction: column;
+  }
+  #completed-courses {
+    height: var(--completed-card-height, 360px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #completed-courses > .section-heading {
+    flex-shrink: 0;
+  }
+  #completed {
+    flex: 1;
+    height: 0;
+    min-height: 0;
     max-height: 100%;
+    overflow-y: auto;
+  }
   #course-selection > .section-heading > div {
     display: flex;
     align-items: baseline;
